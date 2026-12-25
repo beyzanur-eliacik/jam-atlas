@@ -1,18 +1,36 @@
+import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { NotFoundError } from './lib/errors.js';
+import { csrfMiddleware } from './middlewares/csrf.middleware.js';
 import { errorHandler } from './middlewares/error-handler.js';
+import { mustChangePasswordGate } from './middlewares/must-change-password.middleware.js';
+import { sessionMiddleware } from './middlewares/session.middleware.js';
+import { auditRouter } from './routes/audit.route.js';
+import { authRouter } from './routes/auth.route.js';
 import { healthRouter } from './routes/health.route.js';
+import { roleRouter } from './routes/role.route.js';
+import { userRouter } from './routes/user.route.js';
 
 export function createApp(): Express {
   const app = express();
 
   app.disable('x-powered-by');
   app.use(helmet());
+  app.use(cookieParser());
   app.use(express.json({ limit: '1mb' }));
 
   app.use('/health', healthRouter);
   app.use('/api/health', healthRouter);
+
+  app.use('/api', sessionMiddleware);
+  app.use('/api', csrfMiddleware);
+  app.use('/api', mustChangePasswordGate);
+
+  app.use('/api/auth', authRouter);
+  app.use('/api/users', userRouter);
+  app.use('/api/roles', roleRouter);
+  app.use('/api/audit-logs', auditRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Istenen API uc noktasi bulunamadi.'));

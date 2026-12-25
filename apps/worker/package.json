@@ -12,12 +12,15 @@
   },
   "dependencies": {
     "@jam-atlas/shared": "workspace:*",
+    "@prisma/client": "^6.19.3",
     "dotenv": "^17.2.3",
+    "nodemailer": "^11.1.0",
     "pg-boss": "^10.4.2",
     "pino": "^10.1.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
+    "@types/nodemailer": "^8.0.2",
     "tsx": "^4.21.0",
     "vitest": "^4.0.15"
   }

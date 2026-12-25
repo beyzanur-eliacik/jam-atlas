@@ -11,6 +11,7 @@ const validRawEnv = {
   LOG_LEVEL: 'silent',
   SESSION_SECRET: 'a'.repeat(32),
   CSRF_SECRET: 'b'.repeat(32),
+  OUTBOX_ENCRYPTION_KEY: 'c'.repeat(32),
   ALLOWED_STUDENT_EMAIL_DOMAINS: 'ogr.balikesir.edu.tr',
 };
 

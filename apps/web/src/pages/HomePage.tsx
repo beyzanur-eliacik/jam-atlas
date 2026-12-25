@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { healthResponseSchema, type HealthResponse } from '@jam-atlas/shared';
+import { useAuth } from '../context/AuthContext';
 
 export function HomePage() {
+  const { user, activeContext } = useAuth();
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -25,12 +28,30 @@ export function HomePage() {
   return (
     <main>
       <section className="card">
-        <span className="badge">Faz 0 • Harita Masası İskeleti</span>
+        <span className="badge">Faz 1 • Kimlik, Oturum ve Yetki Katmanı</span>
         <h1 style={{ marginTop: '0.75rem' }}>Jam Atlas Yönetim Platformu</h1>
         <p style={{ color: 'var(--text-secondary)' }}>
           Balıkesir Üniversitesi Bilgisayar Mühendisliği Oyun Geliştirme Kampı ve Game Jam
-          süreçlerini başvurudan arşive yöneten modüler platform iskeleti.
+          süreçlerini başvurudan arşive yöneten modüler platform.
         </p>
+
+        {user ? (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }}>
+            <span className="badge">Aktif Bağlam: {activeContext.roleCode ?? 'Rol Yok'}</span>
+            <Link to="/profile" className="btn btn-primary">
+              Profilime Git
+            </Link>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginTop: '1rem' }}>
+            <Link to="/login" className="btn btn-primary">
+              Giriş Yap
+            </Link>
+            <Link to="/register" className="btn">
+              Kayıt Ol
+            </Link>
+          </div>
+        )}
       </section>
 
       <section className="card" aria-live="polite">

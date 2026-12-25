@@ -23,6 +23,7 @@
     "db:migrate:dev": "pnpm --filter @jam-atlas/api db:migrate:dev",
     "db:migrate:deploy": "pnpm --filter @jam-atlas/api db:migrate:deploy",
     "db:migrate:test": "pnpm --filter @jam-atlas/api db:migrate:test",
+    "db:seed": "pnpm --filter @jam-atlas/api db:seed",
     "db:generate": "pnpm --filter @jam-atlas/api db:generate"
   },
   "devDependencies": {

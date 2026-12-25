@@ -1,5 +1,6 @@
 import { createApp } from './app.js';
 import { getEnv } from './config/env.js';
+import { stopApiBoss } from './lib/boss.js';
 import { logger } from './lib/logger.js';
 import { disconnectPrisma } from './lib/prisma.js';
 
@@ -18,7 +19,7 @@ function bootstrap(): void {
   const shutdown = (signal: string) => {
     logger.info({ signal }, 'API kapatiliyor');
     server.close(() => {
-      void disconnectPrisma().finally(() => {
+      void Promise.all([stopApiBoss(), disconnectPrisma()]).finally(() => {
         process.exit(0);
       });
     });
