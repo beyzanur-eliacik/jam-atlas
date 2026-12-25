@@ -10,9 +10,10 @@
     "test": "vitest run",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
-    "db:generate": "prisma generate",
-    "db:migrate:dev": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy"
+    "db:generate": "node scripts/run-prisma.mjs generate",
+    "db:migrate:dev": "node scripts/run-prisma.mjs migrate dev",
+    "db:migrate:deploy": "node scripts/run-prisma.mjs migrate deploy",
+    "db:migrate:test": "node scripts/run-prisma.mjs --target=test migrate deploy"
   },
   "dependencies": {
     "@jam-atlas/shared": "workspace:*",
