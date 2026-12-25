@@ -24,6 +24,11 @@ export const POLICY_RESOURCES = [
   'role_assignment',
   'audit_log',
   'event',
+  'theme',
+  'announcement',
+  'notification',
+  'email_template',
+  'file',
 ] as const;
 
 export type PolicyResource = (typeof POLICY_RESOURCES)[number];
@@ -41,7 +46,15 @@ export const POLICY_ACTIONS = [
   'role_assignment:revoke',
   'audit_log:list',
   'event:read',
+  'event:create',
   'event:manage',
+  'event:clone',
+  'theme:manage',
+  'announcement:manage',
+  'notification:read',
+  'notification:update',
+  'email_template:manage',
+  'file:upload_public',
 ] as const;
 
 export type PolicyAction = (typeof POLICY_ACTIONS)[number];

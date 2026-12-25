@@ -33,6 +33,7 @@ export default tseslint.config(
         { type: 'api-lib', pattern: 'apps/api/src/lib/**' },
         { type: 'api-middleware', pattern: 'apps/api/src/middlewares/**' },
         { type: 'api-policy', pattern: 'apps/api/src/policies/**' },
+        { type: 'api-adapter', pattern: 'apps/api/src/adapters/**' },
         { type: 'api-route', pattern: 'apps/api/src/routes/**' },
         { type: 'api-controller', pattern: 'apps/api/src/controllers/**' },
         { type: 'api-service', pattern: 'apps/api/src/services/**' },
@@ -64,6 +65,7 @@ export default tseslint.config(
             { from: ['api-lib'], allow: ['api-config', 'shared'] },
             { from: ['api-middleware'], allow: ['api-config', 'api-lib', 'api-service', 'shared'] },
             { from: ['api-policy'], allow: ['api-lib', 'shared'] },
+            { from: ['api-adapter'], allow: ['api-config', 'api-lib', 'shared'] },
             {
               from: ['api-route'],
               allow: ['api-controller', 'api-middleware', 'api-service', 'api-lib', 'shared'],
@@ -74,7 +76,14 @@ export default tseslint.config(
             },
             {
               from: ['api-service'],
-              allow: ['api-repository', 'api-policy', 'api-lib', 'api-config', 'shared'],
+              allow: [
+                'api-repository',
+                'api-policy',
+                'api-adapter',
+                'api-lib',
+                'api-config',
+                'shared',
+              ],
             },
             {
               from: ['api-repository'],

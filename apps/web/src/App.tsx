@@ -5,9 +5,13 @@ import { AuthProvider } from './context/AuthContext';
 import { ActivatePage } from './pages/ActivatePage';
 import { AdminRolesPage } from './pages/AdminRolesPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
+import { EventAdminPage } from './pages/EventAdminPage';
+import { EventPublicPage } from './pages/EventPublicPage';
+import { EventsCatalogPage } from './pages/EventsCatalogPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
+import { NotificationsPage } from './pages/NotificationsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
@@ -20,6 +24,8 @@ export function App() {
         <AppShell>
           <Routes>
             <Route path="/" element={<HomePage />} />
+            <Route path="/events" element={<EventsCatalogPage />} />
+            <Route path="/events/:slug" element={<EventPublicPage />} />
             <Route path="/tipografi-test" element={<TypographyTestPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -39,6 +45,22 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/notifications"
+              element={
+                <ProtectedRoute>
+                  <NotificationsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/events"
+              element={
+                <ProtectedRoute>
+                  <EventAdminPage />
                 </ProtectedRoute>
               }
             />
