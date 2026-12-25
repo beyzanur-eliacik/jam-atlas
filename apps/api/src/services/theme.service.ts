@@ -1,5 +1,4 @@
 import type { ActorContext, CreateThemeSnapshotInput } from '@jam-atlas/shared';
-import type { Prisma } from '@prisma/client';
 import { NotFoundError } from '../lib/errors.js';
 import { getPrisma } from '../lib/prisma.js';
 import { assertCan } from '../policies/policy.service.js';

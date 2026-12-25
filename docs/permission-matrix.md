@@ -1,6 +1,6 @@
 # Yetki Matrisi
 
-> Güncelleme: Faz 2. `apps/api/src/policies/permission-matrix.ts` ve `policy.service.ts` ile birebir eşleşir. Varsayılan karar **DENY (Reddet)** dir.
+> Güncelleme: Faz 3. `apps/api/src/policies/permission-matrix.ts` ve `policy.service.ts` ile birebir eşleşir. Varsayılan karar **DENY (Reddet)** dir.
 
 ## Roller (PDF Madde 01)
 
@@ -24,3 +24,9 @@
 | `email_template:manage`                    | `email_template`  |     Global     |            Event             |                               ❌                               |            ❌             |            ❌             |
 | `file:upload_public`                       | `file`            |     Global     |            Event             |                               ❌                               |            ❌             |            ❌             |
 | `notification:read`, `notification:update` | `notification`    |     Global     |             Own              |                              Own                               |            Own            |            ❌             |
+| `application:list`, `application:manage`, `application:download_transcript` | `application` | Global | Event | ❌ | ❌ | ❌ |
+| `application:read`                         | `application`     |     Global     |            Event             |                  ❌ (`participant`: Own)                       |            Own            |            ❌             |
+| `application:respond_own`                  | `application`     |     Global     |              ❌              |                  ❌ (`participant`: Own)                       |            Own            |            ❌             |
+| `selection_config:manage`                  | `selection_config`|     Global     |            Event             |                               ❌                               |            ❌             |            ❌             |
+| `application_review:write`                 | `application_review`|   Global     |            Event             |                               ❌                               |            ❌             |            ❌             |
+| `application_review:read_own`              | `application_review`|   Global     |             Own              |                               ❌                               |            ❌             |            ❌             |

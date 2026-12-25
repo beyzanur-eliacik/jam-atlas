@@ -25,6 +25,15 @@ describe('tema gorsel yukleme ve zararli dosya reddi entegrasyonu (Kabul Testi 1
           publicUrl: `http://localhost:9000/public/${params.objectKey}`,
         });
       },
+      putPrivateObject(params) {
+        return Promise.resolve({
+          bucket: 'private',
+          objectKey: params.objectKey,
+        });
+      },
+      createSignedDownloadUrl(params) {
+        return Promise.resolve(`http://localhost:9000/${params.bucket}/${params.objectKey}?sig=test`);
+      },
     });
   });
 

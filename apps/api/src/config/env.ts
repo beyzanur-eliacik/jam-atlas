@@ -28,6 +28,11 @@ const envSchema = z.object({
   S3_BUCKET_PRIVATE: z.string().min(1).default('private'),
   S3_BUCKET_GAMES: z.string().min(1).default('games'),
   PUBLIC_STORAGE_BASE_URL: z.string().url().default('http://localhost:9000/public'),
+  SIGNED_URL_TTL_SECONDS: z.coerce.number().int().min(30).max(900).default(120),
+  GITHUB_API_BASE_URL: z.string().url().default('https://api.github.com'),
+  GITHUB_API_TOKEN: z.string().optional(),
+  GITHUB_CACHE_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
+  GITHUB_REQUEST_TIMEOUT_MS: z.coerce.number().int().min(500).max(15000).default(3000),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;

@@ -1,6 +1,6 @@
 # Test Raporu
 
-> Güncelleme: Faz 2.
+> Güncelleme: Faz 3.
 
 ## Test Katmanları ve Kapsam
 
@@ -15,6 +15,9 @@
 - `apps/api/tests/unit/policy.test.ts`: Tüm roller × tüm eylemler × global/etkinlik/sahiplik matrisi.
 - `apps/api/tests/unit/file-validation.test.ts`: PNG/JPEG/WEBP magic-byte, MIME uyumu ve 5 MB sınırı (Kabul Testi 19).
 - `apps/api/tests/unit/event-stage.test.ts`: Sunucu saatiyle aşama/geri sayım ve e-posta şablon değişkenleri.
+- `apps/api/tests/unit/transcript-validation.test.ts`: PDF magic-byte (`%PDF-`), MIME uyumu ve 10 MB sınırı (KT 02, 19).
+- `apps/api/tests/unit/scoring.test.ts`: Dinamik kriter ağırlıkları, GitHub skoru, 2–3. sınıf ve önceki yıl reddedilen önceliği.
+- `apps/api/tests/unit/github-adapter.test.ts`: GitHub adaptörü kesinti (`503`/timeout) dayanıklılığı (KT 15).
 
 ### Entegrasyon Testleri (`Vitest` + PostgreSQL + Mailpit)
 
@@ -27,3 +30,6 @@
 - `apps/api/tests/integration/file-upload.test.ts`: Geçerli görsel yükleme ve zararlı dosya reddi (Kabul Testi 19).
 - `apps/worker/tests/integration/sample-echo.test.ts`: `pg-boss` kuyruk tüketimi.
 - `apps/worker/tests/integration/email-outbox.test.ts`: Outbox → Worker → Mailpit uçtan uca gönderim.
+- `apps/api/tests/integration/applications.test.ts`: Hesapsız başvuru, izinli domain, PDF magic-byte + private kova + imzalı URL, token ile süre içinde güncelleme (KT 01, 02, 19).
+- `apps/api/tests/integration/evaluation-isolation.test.ts`: Organizatör bağımsız puan/not izolasyonu ve GitHub kesintisinde degrade (KT 03, 15).
+- `apps/api/tests/integration/selection-concurrency.test.ts`: `FOR UPDATE` ile eş zamanlı kabul kota sınırı, otomatik hesap + `mustChangePassword` + outbox ve yedek daveti (KT 04, 06).

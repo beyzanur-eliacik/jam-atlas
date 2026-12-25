@@ -4,8 +4,12 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { AuthProvider } from './context/AuthContext';
 import { ActivatePage } from './pages/ActivatePage';
 import { AdminRolesPage } from './pages/AdminRolesPage';
+import { ApplicationDecisionPage } from './pages/ApplicationDecisionPage';
+import { ApplicationTrackPage } from './pages/ApplicationTrackPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { EventAdminPage } from './pages/EventAdminPage';
+import { EventApplicationsAdminPage } from './pages/EventApplicationsAdminPage';
+import { EventApplyPage } from './pages/EventApplyPage';
 import { EventPublicPage } from './pages/EventPublicPage';
 import { EventsCatalogPage } from './pages/EventsCatalogPage';
 import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
@@ -26,6 +30,8 @@ export function App() {
             <Route path="/" element={<HomePage />} />
             <Route path="/events" element={<EventsCatalogPage />} />
             <Route path="/events/:slug" element={<EventPublicPage />} />
+            <Route path="/events/:slug/apply" element={<EventApplyPage />} />
+            <Route path="/applications/track" element={<ApplicationTrackPage />} />
             <Route path="/tipografi-test" element={<TypographyTestPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />
@@ -57,10 +63,26 @@ export function App() {
               }
             />
             <Route
+              path="/applications/decision"
+              element={
+                <ProtectedRoute>
+                  <ApplicationDecisionPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
               path="/admin/events"
               element={
                 <ProtectedRoute>
                   <EventAdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/events/:eventId/applications"
+              element={
+                <ProtectedRoute>
+                  <EventApplicationsAdminPage />
                 </ProtectedRoute>
               }
             />

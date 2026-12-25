@@ -301,6 +301,11 @@ export function EventAdminPage() {
           >
             Duyurular &amp; Şablonlar
           </button>
+          {selectedId && (
+            <Link className="btn" to={`/admin/events/${selectedId}/applications`}>
+              Başvurular &amp; Seçim
+            </Link>
+          )}
         </div>
       </section>
 

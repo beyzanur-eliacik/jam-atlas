@@ -1,6 +1,6 @@
 # ER Diyagramı
 
-> Güncelleme: Faz 1 (`0002_faz1_auth_rbac_audit`)
+> Güncelleme: Faz 3 (`0004_faz3_applications_evaluation`)
 
 ## Diyagram
 
@@ -116,3 +116,7 @@ erDiagram
 - `one_time_tokens`: `uq_one_time_token_active_per_purpose` kısmi `UNIQUE` indeksi (`used_at IS NULL`) + `chk_one_time_tokens_expiry_after_create`.
 - `role_assignments`: `uq_role_assignment_scoped` (`event_id IS NOT NULL`) ve `uq_role_assignment_global` (`event_id IS NULL`) kısmi `UNIQUE` indeksleri.
 - `audit_logs`: `trg_audit_logs_immutable` trigger'ı (`UPDATE` ve `DELETE` işlemlerini reddeder).
+- `applications` (Faz 3): `uq_applications_event_email`, kısmi `uq_applications_event_student_no`, `chk_applications_email_lowercase`, `chk_applications_study_year (1..6)`.
+- `selection_criteria` (Faz 3): `uq_selection_criteria_event_code`, `chk_selection_criteria_positive`.
+- `application_reviews` (Faz 3): `uq_application_reviews_pair` (`application_id`, `reviewer_user_id`) + organizatör izolasyonu.
+- `github_profile_caches` (Faz 3): `chk_github_cache_username_lowercase`, `chk_github_cache_score_range (0..100)`.
