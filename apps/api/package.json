@@ -13,18 +13,23 @@
     "db:generate": "node scripts/run-prisma.mjs generate",
     "db:migrate:dev": "node scripts/run-prisma.mjs migrate dev",
     "db:migrate:deploy": "node scripts/run-prisma.mjs migrate deploy",
-    "db:migrate:test": "node scripts/run-prisma.mjs --target=test migrate deploy"
+    "db:migrate:test": "node scripts/run-prisma.mjs --target=test migrate deploy",
+    "db:seed": "tsx prisma/seed.ts"
   },
   "dependencies": {
     "@jam-atlas/shared": "workspace:*",
     "@prisma/client": "^6.19.0",
+    "argon2": "^0.45.3",
+    "cookie-parser": "^1.4.7",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "helmet": "^8.1.0",
+    "pg-boss": "^10.4.2",
     "pino": "^10.1.0",
     "zod": "^4.1.13"
   },
   "devDependencies": {
+    "@types/cookie-parser": "^1.4.10",
     "@types/express": "^5.0.5",
     "@types/supertest": "^6.0.3",
     "prisma": "^6.19.0",

@@ -21,6 +21,7 @@ export type SampleEchoJobPayload = z.infer<typeof sampleEchoJobSchema>;
 
 export const JOB_NAMES = {
   SAMPLE_ECHO: 'system.sample-echo',
+  PROCESS_EMAIL_OUTBOX: 'email.process-outbox',
 } as const;
 
 export const USER_ROLES = [

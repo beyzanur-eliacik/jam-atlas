@@ -7,6 +7,16 @@ const workerEnvSchema = z.object({
   DATABASE_URL: z.string().min(1, 'DATABASE_URL zorunludur'),
   TEST_DATABASE_URL: z.string().min(1).optional(),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
+  OUTBOX_ENCRYPTION_KEY: z.string().min(32, 'OUTBOX_ENCRYPTION_KEY en az 32 karakter olmalidir'),
+  SMTP_HOST: z.string().min(1).default('localhost'),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+  SMTP_SECURE: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((val) => val === 'true'),
+  SMTP_USER: z.string().optional().default(''),
+  SMTP_PASS: z.string().optional().default(''),
+  SMTP_FROM: z.string().min(1).default('no-reply@jamatlas.local'),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;

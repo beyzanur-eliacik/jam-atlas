@@ -7,5 +7,173 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// Faz 0: Bos baslangic semasi.
-// Tablolar Faz 1'den itibaren moduler olarak eklenecektir.
+enum UserStatus {
+  active
+  inactive
+}
+
+enum RoleScope {
+  global
+  event
+}
+
+enum EventStatus {
+  draft
+  published
+  archived
+}
+
+enum TokenPurpose {
+  reset
+  activation
+}
+
+enum AuditOutcome {
+  success
+  denied
+  failure
+}
+
+enum OutboxStatus {
+  pending
+  processing
+  sent
+  failed
+}
+
+model RoleDefinition {
+  code        String           @id
+  label       String
+  scope       RoleScope
+  isSystem    Boolean          @default(true) @map("is_system")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  assignments RoleAssignment[]
+
+  @@map("role_definitions")
+}
+
+model Event {
+  id          String           @id @default(uuid()) @db.Uuid
+  slug        String           @unique
+  title       String
+  status      EventStatus      @default(draft)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  assignments RoleAssignment[]
+  auditLogs   AuditLog[]
+
+  @@map("events")
+}
+
+model User {
+  id                 String           @id @default(uuid()) @db.Uuid
+  email              String           @unique
+  fullName           String           @map("full_name")
+  phone              String?
+  bio                String?
+  status             UserStatus       @default(active)
+  mustChangePassword Boolean          @default(false) @map("must_change_password")
+  passwordHash       String           @map("password_hash")
+  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions           Session[]
+  oneTimeTokens      OneTimeToken[]
+  roleAssignments    RoleAssignment[] @relation("UserRoles")
+  assignedRoles      RoleAssignment[] @relation("AssignedByActor")
+  auditLogs          AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id         String    @id @default(uuid()) @db.Uuid
+  userId     String    @map("user_id") @db.Uuid
+  tokenHash  String    @unique @map("token_hash")
+  ipAddress  String?   @map("ip_address")
+  userAgent  String?   @map("user_agent")
+  expiresAt  DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt  DateTime? @map("revoked_at") @db.Timestamptz(6)
+  lastSeenAt DateTime  @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  createdAt  DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_sessions_user_id")
+  @@map("sessions")
+}
+
+model OneTimeToken {
+  id        String       @id @default(uuid()) @db.Uuid
+  userId    String       @map("user_id") @db.Uuid
+  purpose   TokenPurpose
+  tokenHash String       @unique @map("token_hash")
+  expiresAt DateTime     @map("expires_at") @db.Timestamptz(6)
+  usedAt    DateTime?    @map("used_at") @db.Timestamptz(6)
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId], map: "idx_one_time_tokens_user_id")
+  @@map("one_time_tokens")
+}
+
+model RoleAssignment {
+  id         String         @id @default(uuid()) @db.Uuid
+  userId     String         @map("user_id") @db.Uuid
+  roleCode   String         @map("role_code")
+  eventId    String?        @map("event_id") @db.Uuid
+  assignedBy String?        @map("assigned_by") @db.Uuid
+  createdAt  DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  user       User           @relation("UserRoles", fields: [userId], references: [id], onDelete: Cascade)
+  role       RoleDefinition @relation(fields: [roleCode], references: [code], onDelete: Restrict)
+  event      Event?         @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  assigner   User?          @relation("AssignedByActor", fields: [assignedBy], references: [id], onDelete: SetNull)
+
+  @@index([userId], map: "idx_role_assignments_user_id")
+  @@index([eventId], map: "idx_role_assignments_event_id")
+  @@map("role_assignments")
+}
+
+model AuditLog {
+  id           String       @id @default(uuid()) @db.Uuid
+  actorUserId  String?      @map("actor_user_id") @db.Uuid
+  action       String
+  resourceType String       @map("resource_type")
+  resourceId   String?      @map("resource_id")
+  eventId      String?      @map("event_id") @db.Uuid
+  outcome      AuditOutcome
+  ipAddress    String?      @map("ip_address")
+  metadata     Json         @default("{}")
+  createdAt    DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  actor        User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+  event        Event?       @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([actorUserId], map: "idx_audit_logs_actor_user_id")
+  @@index([eventId], map: "idx_audit_logs_event_id")
+  @@index([createdAt], map: "idx_audit_logs_created_at")
+  @@map("audit_logs")
+}
+
+model EmailOutbox {
+  id               String       @id @default(uuid()) @db.Uuid
+  recipientEmail   String       @map("recipient_email")
+  templateKey      String       @map("template_key")
+  subject          String
+  encryptedPayload String?      @map("encrypted_payload")
+  status           OutboxStatus @default(pending)
+  attemptCount     Int          @default(0) @map("attempt_count")
+  lastError        String?      @map("last_error")
+  nextRetryAt      DateTime     @default(now()) @map("next_retry_at") @db.Timestamptz(6)
+  sentAt           DateTime?    @map("sent_at") @db.Timestamptz(6)
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([status, nextRetryAt], map: "idx_email_outbox_status_retry")
+  @@map("email_outbox")
+}
+
+model AuthRateLimit {
+  bucketKey       String    @id @map("bucket_key")
+  failCount       Int       @default(0) @map("fail_count")
+  windowExpiresAt DateTime  @map("window_expires_at") @db.Timestamptz(6)
+  blockedUntil    DateTime? @map("blocked_until") @db.Timestamptz(6)
+
+  @@map("auth_rate_limits")
+}
