@@ -34,7 +34,7 @@ export async function resetTestDatabase(prisma: PrismaClient): Promise<void> {
     SELECT tablename
     FROM pg_tables
     WHERE schemaname = 'public'
-      AND tablename <> '_prisma_migrations'
+      AND tablename NOT IN ('_prisma_migrations', 'role_definitions')
   `;
 
   if (tables.length === 0) {

@@ -62,7 +62,7 @@ export default tseslint.config(
             },
             { from: ['api-config'], allow: ['shared'] },
             { from: ['api-lib'], allow: ['api-config', 'shared'] },
-            { from: ['api-middleware'], allow: ['api-config', 'api-lib', 'shared'] },
+            { from: ['api-middleware'], allow: ['api-config', 'api-lib', 'api-service', 'shared'] },
             { from: ['api-policy'], allow: ['api-lib', 'shared'] },
             {
               from: ['api-route'],
@@ -177,6 +177,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unsafe-assignment': 'off',
       '@typescript-eslint/no-unsafe-member-access': 'off',
       '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
     },
   },
   {

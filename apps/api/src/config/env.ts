@@ -13,7 +13,13 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   SESSION_SECRET: z.string().min(32, 'SESSION_SECRET en az 32 karakter olmalidir'),
   CSRF_SECRET: z.string().min(32, 'CSRF_SECRET en az 32 karakter olmalidir'),
+  OUTBOX_ENCRYPTION_KEY: z.string().min(32, 'OUTBOX_ENCRYPTION_KEY en az 32 karakter olmalidir'),
   ALLOWED_STUDENT_EMAIL_DOMAINS: z.string().min(1).default('ogr.balikesir.edu.tr'),
+  SESSION_TTL_HOURS: z.coerce.number().int().min(1).max(720).default(168),
+  RESET_TOKEN_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(30),
+  ACTIVATION_TOKEN_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(48),
+  AUTH_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(50).default(5),
+  AUTH_RATE_LIMIT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;

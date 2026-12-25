@@ -26,6 +26,12 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
+      mailpit:
+        image: axllent/mailpit:latest
+        ports:
+          - 1025:1025
+          - 8025:8025
+
     env:
       NODE_ENV: test
       DATABASE_URL: postgresql://jam_atlas:jam_atlas_test_pass@localhost:5432/jam_atlas_test?schema=public
@@ -37,6 +43,11 @@ jobs:
       LOG_LEVEL: silent
       SESSION_SECRET: ci-session-secret-change-in-production-32
       CSRF_SECRET: ci-csrf-secret-change-in-production-min-32
+      OUTBOX_ENCRYPTION_KEY: ci-outbox-key-change-in-production-min-32
+      SMTP_HOST: localhost
+      SMTP_PORT: 1025
+      SMTP_SECURE: 'false'
+      SMTP_FROM: no-reply@jamatlas.local
       ALLOWED_STUDENT_EMAIL_DOMAINS: ogr.balikesir.edu.tr
 
     steps:
