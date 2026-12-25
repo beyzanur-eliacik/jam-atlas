@@ -18,12 +18,12 @@ describe('tema gorsel yukleme ve zararli dosya reddi entegrasyonu (Kabul Testi 1
   beforeAll(async () => {
     await prisma.$connect();
     setStorageAdapterForTests({
-      async putPublicObject(params) {
-        return {
+      putPublicObject(params) {
+        return Promise.resolve({
           bucket: 'public',
           objectKey: params.objectKey,
           publicUrl: `http://localhost:9000/public/${params.objectKey}`,
-        };
+        });
       },
     });
   });

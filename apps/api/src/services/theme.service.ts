@@ -47,7 +47,7 @@ export async function createThemeSnapshot(
         logoUrl: input.logoUrl ?? null,
         coverUrl: input.coverUrl ?? null,
         backgroundUrl: input.backgroundUrl ?? null,
-        sectionsConfig: (input.sectionsConfig ?? {}) as Prisma.InputJsonValue,
+        sectionsConfig: input.sectionsConfig ?? {},
         createdBy: actor!.userId,
       },
       tx,
