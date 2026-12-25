@@ -128,6 +128,9 @@ model Event {
 
   @@index([year, status], map: "idx_events_year_status")
   @@map("events")
+  creativeInputs      CreativeInput[]
+  teams               Team[]
+  compatibilityScores TeamCompatibilityScore[]
 }
 
 model EventThemeSnapshot {
@@ -284,6 +287,13 @@ model User {
   applicationReviews ApplicationReview[]
 
   @@map("users")
+  creativeInputs      CreativeInput[]
+  teamMemberships     TeamMember[]
+  sentTeamInvites     TeamInvite[]             @relation("TeamInviter")
+  receivedTeamInvites TeamInvite[]             @relation("TeamInvitee")
+  compatScoresAsA     TeamCompatibilityScore[] @relation("CompatUserA")
+  compatScoresAsB     TeamCompatibilityScore[] @relation("CompatUserB")
+  teamHeartbeats      TeamHeartbeat[]
 }
 
 model Session {
@@ -681,4 +691,143 @@ model AttendanceAuditLog {
   record AttendanceRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
 
   @@index([recordId])
+}
+
+// ============================================================
+// FAZ 5: Yaratıcı Girdi, Takım Oluşturma, Uyumluluk Skoru, Kalp Atışı
+// ============================================================
+
+enum TeamStatus {
+  FORMING
+  LOCKED
+  SUBMITTED
+  DISQUALIFIED
+}
+
+enum TeamMemberRole {
+  LEADER
+  MEMBER
+}
+
+enum TeamInviteStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  EXPIRED
+}
+
+enum HeartbeatMood {
+  GREAT
+  GOOD
+  STRUGGLING
+  BLOCKED
+}
+
+model CreativeInput {
+  id            String   @id @default(uuid()) @db.Uuid
+  eventId       String   @db.Uuid
+  userId        String   @db.Uuid
+  ideaTitle     String
+  pitch         String
+  preferredRole String
+  skills        String[]
+  availability  String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@index([eventId])
+}
+
+model Team {
+  id          String     @id @default(uuid()) @db.Uuid
+  eventId     String     @db.Uuid
+  name        String
+  slug        String
+  description String?
+  status      TeamStatus @default(FORMING)
+  maxMembers  Int        @default(4)
+  tableNumber String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  event               Event                    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  members             TeamMember[]
+  invites             TeamInvite[]
+  compatibilityScores TeamCompatibilityScore[]
+  heartbeats          TeamHeartbeat[]
+
+  @@unique([eventId, slug])
+  @@index([eventId])
+}
+
+model TeamMember {
+  id       String         @id @default(uuid()) @db.Uuid
+  teamId   String         @db.Uuid
+  userId   String         @db.Uuid
+  role     TeamMemberRole @default(MEMBER)
+  jobTitle String?
+  joinedAt DateTime       @default(now())
+
+  team Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, userId])
+  @@index([userId])
+}
+
+model TeamInvite {
+  id        String           @id @default(uuid()) @db.Uuid
+  teamId    String           @db.Uuid
+  inviterId String           @db.Uuid
+  inviteeId String           @db.Uuid
+  status    TeamInviteStatus @default(PENDING)
+  message   String?
+  expiresAt DateTime
+  createdAt DateTime         @default(now())
+  updatedAt DateTime         @updatedAt
+
+  team    Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  inviter User @relation("TeamInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User @relation("TeamInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@unique([teamId, inviteeId])
+  @@index([inviteeId])
+}
+
+model TeamCompatibilityScore {
+  id           String   @id @default(uuid()) @db.Uuid
+  eventId      String   @db.Uuid
+  teamId       String?  @db.Uuid
+  userAId      String   @db.Uuid
+  userBId      String   @db.Uuid
+  score        Int
+  breakdown    Json
+  calculatedAt DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  team  Team? @relation(fields: [teamId], references: [id], onDelete: SetNull)
+  userA User  @relation("CompatUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB User  @relation("CompatUserB", fields: [userBId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userAId, userBId])
+  @@index([eventId])
+}
+
+model TeamHeartbeat {
+  id        String        @id @default(uuid()) @db.Uuid
+  teamId    String        @db.Uuid
+  authorId  String        @db.Uuid
+  mood      HeartbeatMood @default(GOOD)
+  summary   String
+  blockers  String?
+  createdAt DateTime      @default(now())
+
+  team   Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([teamId, createdAt])
 }
