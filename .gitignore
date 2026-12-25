@@ -1,0 +1,36 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# Environment & secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+.env.test
+.env.prod
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+pnpm-debug.log*
+
+# Coverage & test artifacts
+coverage/
+test-results/
+playwright-report/
+
+# Docker local volumes / data
+docker/data/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
