@@ -478,3 +478,207 @@ model GithubProfileCache {
 
   @@map("github_profile_caches")
 }
+
+// -----------------------------------------------------------------------------
+// PHASE 4: Training Camps, Instructor Compensation & Attendance
+// -----------------------------------------------------------------------------
+
+enum TrainingInstructorRole {
+  LEAD
+  ASSISTANT
+}
+
+enum SessionMaterialType {
+  NOTE
+  SLIDE
+  PDF
+  CODE
+  VIDEO
+  LINK
+}
+
+enum PayoutEntryType {
+  ORIGINAL
+  ADJUSTMENT
+}
+
+enum PayoutStatus {
+  PENDING
+  APPROVED
+  PAID
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  EXCUSED
+  ABSENT
+}
+
+enum AttendanceMethod {
+  MANUAL
+  QR
+}
+
+model TrainingSession {
+  id                   String   @id @default(uuid())
+  eventId              String
+  title                String
+  description          String?
+  startsAt             DateTime
+  endsAt               DateTime
+  plannedMinutes       Int
+  actualMinutes        Int?
+  location             String?
+  isAttendanceRequired Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  instructors TrainingSessionInstructor[]
+  materials   SessionMaterial[]
+  questions   SessionQuestion[]
+  evaluations SessionEvaluation[]
+  qrTokens    AttendanceQrToken[]
+  attendance  AttendanceRecord[]
+
+  @@index([eventId])
+}
+
+model TrainingSessionInstructor {
+  id        String                 @id @default(uuid())
+  sessionId String
+  userId    String
+  role      TrainingInstructorRole @default(LEAD)
+  createdAt DateTime               @default(now())
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+model SessionMaterial {
+  id           String              @id @default(uuid())
+  sessionId    String
+  uploadedById String
+  type         SessionMaterialType
+  title        String
+  url          String?
+  storedFileId String?
+  createdAt    DateTime            @default(now())
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model SessionQuestion {
+  id           String    @id @default(uuid())
+  sessionId    String
+  authorId     String
+  question     String
+  answer       String?
+  answeredById String?
+  answeredAt   DateTime?
+  createdAt    DateTime  @default(now())
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model SessionEvaluation {
+  id        String   @id @default(uuid())
+  sessionId String
+  userId    String
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, userId])
+  @@index([sessionId])
+}
+
+model InstructorRateCard {
+  id            String                 @id @default(uuid())
+  eventId       String
+  userId        String
+  sessionId     String?
+  roleType      TrainingInstructorRole @default(LEAD)
+  hourlyRate    Decimal                @db.Decimal(12, 2)
+  currency      String                 @default("TRY")
+  effectiveFrom DateTime               @default(now())
+  createdById   String
+  createdAt     DateTime               @default(now())
+
+  @@index([eventId, userId])
+}
+
+model InstructorPayoutLedger {
+  id                String          @id @default(uuid())
+  eventId           String
+  sessionId         String
+  instructorId      String
+  refLedgerId       String?
+  entryType         PayoutEntryType
+  appliedHourlyRate Decimal         @db.Decimal(12, 2)
+  appliedMinutes    Int
+  amount            Decimal         @db.Decimal(12, 2)
+  currency          String          @default("TRY")
+  status            PayoutStatus    @default(PENDING)
+  note              String?
+  createdById       String
+  createdAt         DateTime        @default(now())
+
+  @@index([eventId, instructorId])
+  @@index([sessionId])
+}
+
+model AttendanceQrToken {
+  id          String    @id @default(uuid())
+  sessionId   String
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdById String
+  createdAt   DateTime  @default(now())
+
+  session TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+}
+
+model AttendanceRecord {
+  id           String           @id @default(uuid())
+  sessionId    String
+  userId       String
+  status       AttendanceStatus
+  method       AttendanceMethod
+  note         String?
+  recordedById String
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  session TrainingSession      @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  audits  AttendanceAuditLog[]
+
+  @@unique([sessionId, userId])
+  @@index([userId])
+}
+
+model AttendanceAuditLog {
+  id             String            @id @default(uuid())
+  recordId       String
+  previousStatus AttendanceStatus?
+  newStatus      AttendanceStatus
+  changedById    String
+  reason         String?
+  changedAt      DateTime          @default(now())
+
+  record AttendanceRecord @relation(fields: [recordId], references: [id], onDelete: Cascade)
+
+  @@index([recordId])
+}

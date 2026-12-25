@@ -1,4 +1,4 @@
-import cookieParser from 'cookie-parser';
+﻿import cookieParser from 'cookie-parser';
 import express, { type Express } from 'express';
 import helmet from 'helmet';
 import { NotFoundError } from './lib/errors.js';
@@ -8,13 +8,16 @@ import { mustChangePasswordGate } from './middlewares/must-change-password.middl
 import { sessionMiddleware } from './middlewares/session.middleware.js';
 import { announcementRouter } from './routes/announcement.route.js';
 import { applicationRouter } from './routes/application.route.js';
+import { attendanceRouter } from './routes/attendance.route.js';
 import { auditRouter } from './routes/audit.route.js';
 import { authRouter } from './routes/auth.route.js';
 import { emailTemplateRouter } from './routes/email-template.route.js';
 import { eventRouter } from './routes/event.route.js';
 import { fileRouter } from './routes/file.route.js';
 import { healthRouter } from './routes/health.route.js';
+import { payoutRouter } from './routes/payout.route.js';
 import { roleRouter } from './routes/role.route.js';
+import { trainingRouter } from './routes/training.route.js';
 import { userRouter } from './routes/user.route.js';
 
 export function createApp(): Express {
@@ -41,6 +44,9 @@ export function createApp(): Express {
   app.use('/api/applications', applicationRouter);
   app.use('/api/email-templates', emailTemplateRouter);
   app.use('/api/files', fileRouter);
+  app.use('/api', trainingRouter);
+  app.use('/api', payoutRouter);
+  app.use('/api', attendanceRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Istenen API uc noktasi bulunamadi.'));

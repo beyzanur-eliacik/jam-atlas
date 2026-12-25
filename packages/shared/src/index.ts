@@ -4,3 +4,8 @@ export * from './auth/auth.schema.js';
 export * from './events/event.schema.js';
 export * from './notifications/announcement.schema.js';
 export * from './applications/application.schema.js';
+export * from './training/training.schema.js';
+export * from './payouts/payout.schema.js';
+export * from './attendance/attendance.schema.js';
+
+export * from './training/training.schema.js';
