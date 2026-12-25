@@ -37,8 +37,9 @@ export async function apiRequest<T>(
 ): Promise<T> {
   const method = options.method ?? 'GET';
   const headers: Record<string, string> = {};
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
-  if (options.body !== undefined) {
+  if (options.body !== undefined && !isFormData) {
     headers['Content-Type'] = 'application/json';
   }
 
@@ -50,7 +51,9 @@ export async function apiRequest<T>(
     method,
     credentials: 'include',
     headers,
-    ...(options.body !== undefined ? { body: JSON.stringify(options.body) } : {}),
+    ...(options.body !== undefined
+      ? { body: isFormData ? (options.body as FormData) : JSON.stringify(options.body) }
+      : {}),
   });
 
   const payload = (await res.json().catch(() => ({}))) as {
