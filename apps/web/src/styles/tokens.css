@@ -1,0 +1,72 @@
+/* Jam Atlas: "Harita masasi" CSS tema tokenlari (etkinlik temalari tarafindan ezilebilir) */
+
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+
+  /* Yuzeyler — Parsomen */
+  --bg-canvas: #f6f1e6;
+  --bg-surface: #fffdf8;
+  --bg-elevated: #efe6d4;
+  --bg-grid-line: rgba(24, 36, 48, 0.06);
+
+  /* Metin — WCAG AA yuksek kontrast */
+  --text-primary: #182430;
+  --text-secondary: #475666;
+  --text-inverse: #ffffff;
+
+  /* Marka / Vurgu — Okyanus mavisi & Koyu turuncu */
+  --color-primary: #125e8a;
+  --color-primary-hover: #0d496c;
+  --color-accent: #c8521a;
+  --color-accent-hover: #a54112;
+  --color-success: #1b6b45;
+  --color-danger: #b42318;
+
+  /* Kenarlik ve odak halkasi */
+  --border-subtle: #d8cbb4;
+  --focus-ring: #125e8a;
+
+  /* Tipografi */
+  --font-display: 'Fraunces', Georgia, serif;
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Bosluk ve yaricap */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* Yuzeyler — Gece haritasi */
+  --bg-canvas: #0e1722;
+  --bg-surface: #152231;
+  --bg-elevated: #1d2e42;
+  --bg-grid-line: rgba(243, 237, 224, 0.05);
+
+  /* Metin */
+  --text-primary: #f3ede0;
+  --text-secondary: #b6c3d1;
+  --text-inverse: #0e1722;
+
+  /* Marka / Vurgu */
+  --color-primary: #59b2e6;
+  --color-primary-hover: #7cc5ee;
+  --color-accent: #f0844e;
+  --color-accent-hover: #f59c70;
+  --color-success: #45b983;
+  --color-danger: #f0655b;
+
+  /* Kenarlik ve odak halkasi */
+  --border-subtle: #2b4057;
+  --focus-ring: #59b2e6;
+}
