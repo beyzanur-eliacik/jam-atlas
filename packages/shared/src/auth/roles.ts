@@ -32,6 +32,13 @@ export const POLICY_RESOURCES = [
   'application',
   'selection_config',
   'application_review',
+  'training_session',
+  'training_material',
+  'training_qa',
+  'training_feedback',
+  'instructor_rate',
+  'instructor_payout',
+  'attendance',
 ] as const;
 
 export type PolicyResource = (typeof POLICY_RESOURCES)[number];
@@ -66,6 +73,28 @@ export const POLICY_ACTIONS = [
   'selection_config:manage',
   'application_review:write',
   'application_review:read_own',
+  'training_session:read',
+  'training_session:manage',
+  'training_material:read',
+  'training_material:manage',
+  'training_qa:read',
+  'training_qa:write',
+  'training_qa:answer',
+  'training_feedback:write',
+  'training_feedback:read_summary',
+  'instructor_rate:read',
+  'instructor_rate:manage',
+  'instructor_payout:read_own',
+  'instructor_payout:list_event',
+  'instructor_payout:calculate',
+  'instructor_payout:approve',
+  'instructor_payout:adjust',
+  'instructor_payout:mark_paid',
+  'instructor_payout:export',
+  'attendance:read_own',
+  'attendance:read_event',
+  'attendance:manage',
+  'attendance:checkin_qr',
 ] as const;
 
 export type PolicyAction = (typeof POLICY_ACTIONS)[number];
