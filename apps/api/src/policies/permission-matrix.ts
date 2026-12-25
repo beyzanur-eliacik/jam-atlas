@@ -88,10 +88,58 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       description: 'Tum etkinlikleri okuma',
     },
     {
+      action: 'event:create',
+      resource: 'event',
+      scope: 'global',
+      description: 'Yeni etkinlik olusturma',
+    },
+    {
       action: 'event:manage',
       resource: 'event',
       scope: 'global',
       description: 'Tum etkinlikleri yonetme',
+    },
+    {
+      action: 'event:clone',
+      resource: 'event',
+      scope: 'global',
+      description: 'Onceki etkinlik ayarlarini kopyalama',
+    },
+    {
+      action: 'theme:manage',
+      resource: 'theme',
+      scope: 'global',
+      description: 'Tum etkinlik temalarini yonetme',
+    },
+    {
+      action: 'announcement:manage',
+      resource: 'announcement',
+      scope: 'global',
+      description: 'Tum etkinlik duyurularini yonetme',
+    },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'global',
+      description: 'Bildirimleri okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'global',
+      description: 'Bildirimleri okundu isaretleme',
+    },
+    {
+      action: 'email_template:manage',
+      resource: 'email_template',
+      scope: 'global',
+      description: 'Global ve etkinlik e-posta sablonlarini yonetme',
+    },
+    {
+      action: 'file:upload_public',
+      resource: 'file',
+      scope: 'global',
+      description: 'Genel tema gorseli yukleme',
     },
   ],
   organizer: [
@@ -156,6 +204,48 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       scope: 'event',
       description: 'Yetkili etkinligi yonetme',
     },
+    {
+      action: 'event:clone',
+      resource: 'event',
+      scope: 'event',
+      description: 'Yetkili etkinligi yeni taslaga kopyalama',
+    },
+    {
+      action: 'theme:manage',
+      resource: 'theme',
+      scope: 'event',
+      description: 'Yetkili etkinlik temasini yonetme',
+    },
+    {
+      action: 'announcement:manage',
+      resource: 'announcement',
+      scope: 'event',
+      description: 'Yetkili etkinlik duyurularini yonetme',
+    },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
+    },
+    {
+      action: 'email_template:manage',
+      resource: 'email_template',
+      scope: 'event',
+      description: 'Yetkili etkinlik e-posta sablonlarini yonetme',
+    },
+    {
+      action: 'file:upload_public',
+      resource: 'file',
+      scope: 'event',
+      description: 'Yetkili etkinlik icin tema gorseli yukleme',
+    },
   ],
   instructor: [
     { action: 'user:read', resource: 'user', scope: 'own', description: 'Kendi profilini okuma' },
@@ -182,6 +272,18 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       resource: 'event',
       scope: 'event',
       description: 'Atandigi etkinligi okuma',
+    },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
     },
   ],
   assistant_instructor: [
@@ -210,6 +312,18 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       scope: 'event',
       description: 'Atandigi etkinligi okuma',
     },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
+    },
   ],
   jury: [
     { action: 'user:read', resource: 'user', scope: 'own', description: 'Kendi profilini okuma' },
@@ -236,6 +350,18 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       resource: 'event',
       scope: 'event',
       description: 'Atandigi etkinligi okuma',
+    },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
     },
   ],
   participant: [
@@ -264,6 +390,18 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       scope: 'event',
       description: 'Katildigi etkinligi okuma',
     },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
+    },
   ],
   applicant: [
     { action: 'user:read', resource: 'user', scope: 'own', description: 'Kendi profilini okuma' },
@@ -284,6 +422,18 @@ export const PERMISSION_MATRIX: Record<BuiltinRoleCode, readonly PermissionRule[
       resource: 'session',
       scope: 'own',
       description: 'Kendi oturumlarini iptal etme',
+    },
+    {
+      action: 'notification:read',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okuma',
+    },
+    {
+      action: 'notification:update',
+      resource: 'notification',
+      scope: 'own',
+      description: 'Kendi bildirimlerini okundu isaretleme',
     },
   ],
 };

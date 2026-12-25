@@ -48,6 +48,15 @@ export class SmtpEmailAdapter implements EmailAdapter {
   }
 }
 
+function escapeHtml(raw: string): string {
+  return raw
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
 function readField(payload: Record<string, unknown>, key: string, fallback = ''): string {
   const value = payload[key];
   if (typeof value === 'string' || typeof value === 'number') {
@@ -61,22 +70,31 @@ export function renderOutboxTemplate(
   payload: Record<string, unknown>,
 ): { text: string; html: string } {
   const fullName = readField(payload, 'fullName', 'Katılımcı');
+  const safeName = escapeHtml(fullName);
+
+  if (templateKey === 'custom_rendered') {
+    const renderedBody = readField(payload, 'renderedBody');
+    const safeHtml = escapeHtml(renderedBody).replaceAll('\n', '<br />');
+    return { text: renderedBody, html: `<p>${safeHtml}</p>` };
+  }
 
   if (templateKey === 'account_activation') {
     const actionUrl = readField(payload, 'actionUrl');
+    const safeUrl = escapeHtml(actionUrl);
     const expiresHours = readField(payload, 'expiresHours', '48');
     return {
       text: `Merhaba ${fullName},\n\nJam Atlas hesabınızı etkinleştirmek için aşağıdaki bağlantıyı kullanın (${expiresHours} saat geçerlidir):\n${actionUrl}\n`,
-      html: `<p>Merhaba <strong>${fullName}</strong>,</p><p>Jam Atlas hesabınızı etkinleştirmek için bağlantıya tıklayın (${expiresHours} saat geçerlidir):</p><p><a href="${actionUrl}">${actionUrl}</a></p>`,
+      html: `<p>Merhaba <strong>${safeName}</strong>,</p><p>Jam Atlas hesabınızı etkinleştirmek için bağlantıya tıklayın (${escapeHtml(expiresHours)} saat geçerlidir):</p><p><a href="${safeUrl}">${safeUrl}</a></p>`,
     };
   }
 
   if (templateKey === 'password_reset') {
     const actionUrl = readField(payload, 'actionUrl');
+    const safeUrl = escapeHtml(actionUrl);
     const expiresMinutes = readField(payload, 'expiresMinutes', '30');
     return {
       text: `Merhaba ${fullName},\n\nParolanızı sıfırlamak için aşağıdaki bağlantıyı kullanın (${expiresMinutes} dakika geçerlidir):\n${actionUrl}\n`,
-      html: `<p>Merhaba <strong>${fullName}</strong>,</p><p>Parolanızı sıfırlamak için bağlantıya tıklayın (${expiresMinutes} dakika geçerlidir):</p><p><a href="${actionUrl}">${actionUrl}</a></p>`,
+      html: `<p>Merhaba <strong>${safeName}</strong>,</p><p>Parolanızı sıfırlamak için bağlantıya tıklayın (${escapeHtml(expiresMinutes)} dakika geçerlidir):</p><p><a href="${safeUrl}">${safeUrl}</a></p>`,
     };
   }
 
@@ -85,12 +103,12 @@ export function renderOutboxTemplate(
     const loginUrl = readField(payload, 'loginUrl');
     return {
       text: `Merhaba ${fullName},\n\nJam Atlas hesabınız oluşturuldu. Tek kullanımlık geçici parolanız: ${tempPass}\nİlk girişte yeni parola belirlemeniz istenecektir.\nGiriş: ${loginUrl}\n`,
-      html: `<p>Merhaba <strong>${fullName}</strong>,</p><p>Jam Atlas hesabınız oluşturuldu. Geçici parolanız: <code>${tempPass}</code></p><p>İlk girişte yeni parola belirlemeniz istenecektir. <a href="${loginUrl}">Giriş Yap</a></p>`,
+      html: `<p>Merhaba <strong>${safeName}</strong>,</p><p>Jam Atlas hesabınız oluşturuldu. Geçici parolanız: <code>${escapeHtml(tempPass)}</code></p><p>İlk girişte yeni parola belirlemeniz istenecektir. <a href="${escapeHtml(loginUrl)}">Giriş Yap</a></p>`,
     };
   }
 
   return {
     text: `Merhaba ${fullName}, Jam Atlas bildirimi.`,
-    html: `<p>Merhaba <strong>${fullName}</strong>, Jam Atlas bildirimi.</p>`,
+    html: `<p>Merhaba <strong>${safeName}</strong>, Jam Atlas bildirimi.</p>`,
   };
 }

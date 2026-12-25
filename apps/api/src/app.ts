@@ -6,8 +6,12 @@ import { csrfMiddleware } from './middlewares/csrf.middleware.js';
 import { errorHandler } from './middlewares/error-handler.js';
 import { mustChangePasswordGate } from './middlewares/must-change-password.middleware.js';
 import { sessionMiddleware } from './middlewares/session.middleware.js';
+import { announcementRouter } from './routes/announcement.route.js';
 import { auditRouter } from './routes/audit.route.js';
 import { authRouter } from './routes/auth.route.js';
+import { emailTemplateRouter } from './routes/email-template.route.js';
+import { eventRouter } from './routes/event.route.js';
+import { fileRouter } from './routes/file.route.js';
 import { healthRouter } from './routes/health.route.js';
 import { roleRouter } from './routes/role.route.js';
 import { userRouter } from './routes/user.route.js';
@@ -31,6 +35,10 @@ export function createApp(): Express {
   app.use('/api/users', userRouter);
   app.use('/api/roles', roleRouter);
   app.use('/api/audit-logs', auditRouter);
+  app.use('/api/events', eventRouter);
+  app.use('/api/announcements', announcementRouter);
+  app.use('/api/email-templates', emailTemplateRouter);
+  app.use('/api/files', fileRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Istenen API uc noktasi bulunamadi.'));

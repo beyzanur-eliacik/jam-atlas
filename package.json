@@ -17,7 +17,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "pnpm -r typecheck",
-    "test": "pnpm -r test",
+    "test": "pnpm --workspace-concurrency=1 -r test",
     "test:unit": "pnpm --filter @jam-atlas/api test:unit",
     "test:integration": "pnpm --filter @jam-atlas/api test:integration && pnpm --filter @jam-atlas/worker test:integration",
     "db:migrate:dev": "pnpm --filter @jam-atlas/api db:migrate:dev",

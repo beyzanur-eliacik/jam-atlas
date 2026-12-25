@@ -23,6 +23,19 @@ enum EventStatus {
   archived
 }
 
+enum EventVisibility {
+  public
+  unlisted
+  private
+}
+
+enum EventStage {
+  application
+  training
+  jam
+  results
+}
+
 enum TokenPurpose {
   reset
   activation
@@ -53,34 +66,193 @@ model RoleDefinition {
 }
 
 model Event {
-  id          String           @id @default(uuid()) @db.Uuid
-  slug        String           @unique
-  title       String
-  status      EventStatus      @default(draft)
-  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt   DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
-  assignments RoleAssignment[]
-  auditLogs   AuditLog[]
+  id                    String               @id @default(uuid()) @db.Uuid
+  slug                  String               @unique
+  title                 String
+  year                  Int                  @default(2026)
+  status                EventStatus          @default(draft)
+  visibility            EventVisibility      @default(public)
+  description           String?
+  location              String?
+  contactEmail          String?              @map("contact_email")
+  rulesMarkdown         String?              @map("rules_markdown")
+  programmerQuota       Int                  @default(32) @map("programmer_quota")
+  designerQuota         Int                  @default(16) @map("designer_quota")
+  applicationStartsAt   DateTime?            @map("application_starts_at") @db.Timestamptz(6)
+  applicationEndsAt     DateTime?            @map("application_ends_at") @db.Timestamptz(6)
+  trainingStartsAt      DateTime?            @map("training_starts_at") @db.Timestamptz(6)
+  trainingEndsAt        DateTime?            @map("training_ends_at") @db.Timestamptz(6)
+  jamStartsAt           DateTime?            @map("jam_starts_at") @db.Timestamptz(6)
+  jamEndsAt             DateTime?            @map("jam_ends_at") @db.Timestamptz(6)
+  resultsAt             DateTime?            @map("results_at") @db.Timestamptz(6)
+  activeThemeSnapshotId String?              @map("active_theme_snapshot_id") @db.Uuid
+  config                Json                 @default("{}")
+  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  assignments           RoleAssignment[]
+  auditLogs             AuditLog[]
+  themeSnapshots        EventThemeSnapshot[] @relation("EventThemes")
+  activeThemeSnapshot   EventThemeSnapshot?  @relation("ActiveEventTheme", fields: [activeThemeSnapshotId], references: [id], onDelete: SetNull)
+  faqs                  EventFaq[]
+  scheduleItems         EventScheduleItem[]
+  announcements         Announcement[]
+  notifications         Notification[]
+  emailTemplates        EmailTemplate[]
+  storedFiles           StoredFile[]
 
+  @@index([year, status], map: "idx_events_year_status")
   @@map("events")
 }
 
+model EventThemeSnapshot {
+  id               String   @id @default(uuid()) @db.Uuid
+  eventId          String   @map("event_id") @db.Uuid
+  version          Int
+  primaryColor     String   @map("primary_color")
+  accentColor      String   @map("accent_color")
+  surfaceColor     String   @map("surface_color")
+  canvasColor      String   @default("#f6f1e6") @map("canvas_color")
+  fontDisplay      String   @default("Fraunces") @map("font_display")
+  fontSans         String   @default("IBM Plex Sans") @map("font_sans")
+  layoutVariant    String   @default("atlas_classic") @map("layout_variant")
+  logoUrl          String?  @map("logo_url")
+  coverUrl         String?  @map("cover_url")
+  backgroundUrl    String?  @map("background_url")
+  sectionsConfig   Json     @default("{}") @map("sections_config")
+  createdBy        String?  @map("created_by") @db.Uuid
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  event            Event    @relation("EventThemes", fields: [eventId], references: [id], onDelete: Cascade)
+  creator          User?    @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  activeForEvents  Event[]  @relation("ActiveEventTheme")
+
+  @@unique([eventId, version], map: "uq_event_theme_snapshot_version")
+  @@index([eventId, createdAt], map: "idx_event_theme_snapshots_event")
+  @@map("event_theme_snapshots")
+}
+
+model EventFaq {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @map("event_id") @db.Uuid
+  question  String
+  answer    String
+  sortOrder Int      @default(0) @map("sort_order")
+  isVisible Boolean  @default(true) @map("is_visible")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, sortOrder], map: "idx_event_faqs_event_sort")
+  @@map("event_faqs")
+}
+
+model EventScheduleItem {
+  id          String     @id @default(uuid()) @db.Uuid
+  eventId     String     @map("event_id") @db.Uuid
+  stage       EventStage
+  title       String
+  description String?
+  startsAt    DateTime   @map("starts_at") @db.Timestamptz(6)
+  endsAt      DateTime   @map("ends_at") @db.Timestamptz(6)
+  isVisible   Boolean    @default(true) @map("is_visible")
+  createdAt   DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  event       Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, startsAt], map: "idx_event_schedule_event_start")
+  @@map("event_schedule_items")
+}
+
+model Announcement {
+  id            String         @id @default(uuid()) @db.Uuid
+  eventId       String         @map("event_id") @db.Uuid
+  title         String
+  body          String
+  targetRoles   String[]       @default([]) @map("target_roles")
+  sendEmail     Boolean        @default(false) @map("send_email")
+  templateKey   String         @default("event_announcement") @map("template_key")
+  scheduledAt   DateTime?      @map("scheduled_at") @db.Timestamptz(6)
+  dispatchedAt  DateTime?      @map("dispatched_at") @db.Timestamptz(6)
+  createdBy     String?        @map("created_by") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  event         Event          @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  creator       User?          @relation(fields: [createdBy], references: [id], onDelete: SetNull)
+  notifications Notification[]
+
+  @@index([eventId, scheduledAt], map: "idx_announcements_event_sched")
+  @@map("announcements")
+}
+
+model Notification {
+  id             String        @id @default(uuid()) @db.Uuid
+  userId         String        @map("user_id") @db.Uuid
+  eventId        String?       @map("event_id") @db.Uuid
+  announcementId String?       @map("announcement_id") @db.Uuid
+  title          String
+  body           String
+  readAt         DateTime?     @map("read_at") @db.Timestamptz(6)
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  event          Event?        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  announcement   Announcement? @relation(fields: [announcementId], references: [id], onDelete: Cascade)
+
+  @@index([userId, readAt, createdAt], map: "idx_notifications_user_read")
+  @@map("notifications")
+}
+
+model EmailTemplate {
+  id              String   @id @default(uuid()) @db.Uuid
+  eventId         String?  @map("event_id") @db.Uuid
+  templateKey     String   @map("template_key")
+  subjectTemplate String   @map("subject_template")
+  bodyTemplate    String   @map("body_template")
+  isActive        Boolean  @default(true) @map("is_active")
+  updatedBy       String?  @map("updated_by") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  event           Event?   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  updater         User?    @relation(fields: [updatedBy], references: [id], onDelete: SetNull)
+
+  @@index([templateKey], map: "idx_email_templates_key")
+  @@map("email_templates")
+}
+
+model StoredFile {
+  id           String   @id @default(uuid()) @db.Uuid
+  eventId      String?  @map("event_id") @db.Uuid
+  bucket       String
+  objectKey    String   @unique @map("object_key")
+  originalName String   @map("original_name")
+  mimeType     String   @map("mime_type")
+  sizeBytes    Int      @map("size_bytes")
+  sha256       String
+  uploadedBy   String?  @map("uploaded_by") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  event        Event?   @relation(fields: [eventId], references: [id], onDelete: SetNull)
+  uploader     User?    @relation(fields: [uploadedBy], references: [id], onDelete: SetNull)
+
+  @@index([eventId], map: "idx_stored_files_event")
+  @@map("stored_files")
+}
+
 model User {
-  id                 String           @id @default(uuid()) @db.Uuid
-  email              String           @unique
-  fullName           String           @map("full_name")
+  id                 String               @id @default(uuid()) @db.Uuid
+  email              String               @unique
+  fullName           String               @map("full_name")
   phone              String?
   bio                String?
-  status             UserStatus       @default(active)
-  mustChangePassword Boolean          @default(false) @map("must_change_password")
-  passwordHash       String           @map("password_hash")
-  createdAt          DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt          DateTime         @updatedAt @map("updated_at") @db.Timestamptz(6)
+  status             UserStatus           @default(active)
+  mustChangePassword Boolean              @default(false) @map("must_change_password")
+  passwordHash       String               @map("password_hash")
+  createdAt          DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
   sessions           Session[]
   oneTimeTokens      OneTimeToken[]
-  roleAssignments    RoleAssignment[] @relation("UserRoles")
-  assignedRoles      RoleAssignment[] @relation("AssignedByActor")
+  roleAssignments    RoleAssignment[]     @relation("UserRoles")
+  assignedRoles      RoleAssignment[]     @relation("AssignedByActor")
   auditLogs          AuditLog[]
+  themeSnapshots     EventThemeSnapshot[]
+  announcements      Announcement[]
+  notifications      Notification[]
+  emailTemplates     EmailTemplate[]
+  storedFiles        StoredFile[]
 
   @@map("users")
 }
