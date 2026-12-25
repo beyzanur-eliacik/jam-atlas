@@ -34,19 +34,30 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NavLink to="/" end className="nav-link">
             Bölge Özeti
           </NavLink>
+          <NavLink to="/events" className="nav-link">
+            Etkinlikler
+          </NavLink>
           <NavLink to="/tipografi-test" className="nav-link">
             Tipografi &amp; Tema
           </NavLink>
 
           {user ? (
             <>
+              <NavLink to="/notifications" className="nav-link">
+                Bildirimler
+              </NavLink>
               <NavLink to="/profile" className="nav-link">
                 Profil &amp; Oturumlar
               </NavLink>
               {canAccessAdminPanel && (
-                <NavLink to="/admin/roles" className="nav-link">
-                  Rol &amp; Yetki Yönetimi
-                </NavLink>
+                <>
+                  <NavLink to="/admin/events" className="nav-link">
+                    Etkinlik &amp; Tema Stüdyosu
+                  </NavLink>
+                  <NavLink to="/admin/roles" className="nav-link">
+                    Rol &amp; Yetki Yönetimi
+                  </NavLink>
+                </>
               )}
               <ContextSwitcher />
               <button type="button" className="btn" onClick={() => void handleLogout()}>

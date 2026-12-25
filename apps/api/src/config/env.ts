@@ -20,6 +20,14 @@ const envSchema = z.object({
   ACTIVATION_TOKEN_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(48),
   AUTH_RATE_LIMIT_MAX_ATTEMPTS: z.coerce.number().int().min(1).max(50).default(5),
   AUTH_RATE_LIMIT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(120).default(15),
+  S3_ENDPOINT: z.string().url().default('http://localhost:9000'),
+  S3_REGION: z.string().min(1).default('us-east-1'),
+  S3_ACCESS_KEY: z.string().min(1).default('minioadmin'),
+  S3_SECRET_KEY: z.string().min(1).default('minioadmin123'),
+  S3_BUCKET_PUBLIC: z.string().min(1).default('public'),
+  S3_BUCKET_PRIVATE: z.string().min(1).default('private'),
+  S3_BUCKET_GAMES: z.string().min(1).default('games'),
+  PUBLIC_STORAGE_BASE_URL: z.string().url().default('http://localhost:9000/public'),
 });
 
 export type ApiEnv = z.infer<typeof envSchema>;
