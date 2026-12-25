@@ -127,7 +127,7 @@ export async function createEvent(
           jamStartsAt: toNullableDate(input.jamStartsAt) ?? null,
           jamEndsAt: toNullableDate(input.jamEndsAt) ?? null,
           resultsAt: toNullableDate(input.resultsAt) ?? null,
-          config: (input.config ?? {}) as Prisma.InputJsonValue,
+          config: input.config ?? {},
         },
         tx,
       );
@@ -228,7 +228,7 @@ export async function updateEvent(
       ...(input.resultsAt !== undefined
         ? { resultsAt: toNullableDate(input.resultsAt) ?? null }
         : {}),
-      ...(input.config !== undefined ? { config: input.config as Prisma.InputJsonValue } : {}),
+      ...(input.config !== undefined ? { config: input.config } : {}),
     });
 
     await recordAudit({
@@ -301,7 +301,7 @@ export async function cloneEventFromPrevious(
           logoUrl: srcTheme?.logoUrl ?? null,
           coverUrl: srcTheme?.coverUrl ?? null,
           backgroundUrl: srcTheme?.backgroundUrl ?? null,
-          sectionsConfig: (srcTheme?.sectionsConfig ?? {}) as Prisma.InputJsonValue,
+          sectionsConfig: srcTheme?.sectionsConfig ?? {},
           createdBy: actor!.userId,
         },
         tx,
