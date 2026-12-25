@@ -7,6 +7,9 @@ import { AdminRolesPage } from './pages/AdminRolesPage';
 import { ApplicationDecisionPage } from './pages/ApplicationDecisionPage';
 import { ApplicationTrackPage } from './pages/ApplicationTrackPage';
 import { AttendancePage } from './pages/AttendancePage';
+import { CreativeInputPage } from './pages/CreativeInputPage';
+import { HeartbeatsPage } from './pages/HeartbeatsPage';
+import { TeamsPage } from './pages/TeamsPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { EventAdminPage } from './pages/EventAdminPage';
 import { EventApplicationsAdminPage } from './pages/EventApplicationsAdminPage';
@@ -110,6 +113,9 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <AttendancePage />
+            <Route path="/events/:eventId/creative-inputs" element={<ProtectedRoute><CreativeInputPage /></ProtectedRoute>} />
+            <Route path="/events/:eventId/teams" element={<ProtectedRoute><TeamsPage /></ProtectedRoute>} />
+            <Route path="/teams/:teamId/heartbeats" element={<ProtectedRoute><HeartbeatsPage /></ProtectedRoute>} />
                 </ProtectedRoute>
               }
             />
