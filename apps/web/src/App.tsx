@@ -6,6 +6,7 @@ import { ActivatePage } from './pages/ActivatePage';
 import { AdminRolesPage } from './pages/AdminRolesPage';
 import { ApplicationDecisionPage } from './pages/ApplicationDecisionPage';
 import { ApplicationTrackPage } from './pages/ApplicationTrackPage';
+import { AttendancePage } from './pages/AttendancePage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { EventAdminPage } from './pages/EventAdminPage';
 import { EventApplicationsAdminPage } from './pages/EventApplicationsAdminPage';
@@ -16,9 +17,11 @@ import { ForgotPasswordPage } from './pages/ForgotPasswordPage';
 import { HomePage } from './pages/HomePage';
 import { LoginPage } from './pages/LoginPage';
 import { NotificationsPage } from './pages/NotificationsPage';
+import { PayoutsPage } from './pages/PayoutsPage';
 import { ProfilePage } from './pages/ProfilePage';
 import { RegisterPage } from './pages/RegisterPage';
 import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { TrainingSessionsPage } from './pages/TrainingSessionsPage';
 import { TypographyTestPage } from './pages/TypographyTestPage';
 
 export function App() {
@@ -83,6 +86,30 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <EventApplicationsAdminPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/training"
+              element={
+                <ProtectedRoute>
+                  <TrainingSessionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/payouts"
+              element={
+                <ProtectedRoute>
+                  <PayoutsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/attendance"
+              element={
+                <ProtectedRoute>
+                  <AttendancePage />
                 </ProtectedRoute>
               }
             />
