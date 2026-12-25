@@ -27,24 +27,35 @@ describe('pg-boss ornek is entegrasyon testi', () => {
   });
 
   it('kuyruga atilan sample-echo isini uctan uca tuketir', async () => {
+    let resolveProcessed!: (result: EchoJobResult) => void;
+    let rejectProcessed!: (err: Error) => void;
     const processedPromise = new Promise<EchoJobResult>((resolve, reject) => {
-      const timeout = setTimeout(() => reject(new Error('Worker isi zaman asimina ugradi')), 10000);
+      resolveProcessed = resolve;
+      rejectProcessed = reject;
+    });
 
-      void registerSampleEchoJob(boss, (result) => {
-        clearTimeout(timeout);
-        resolve(result);
+    const timeout = setTimeout(
+      () => rejectProcessed(new Error('Worker isi zaman asimina ugradi')),
+      10000,
+    );
+
+    try {
+      await registerSampleEchoJob(boss, (result) => {
+        resolveProcessed(result);
       });
-    });
 
-    const jobId = await enqueueSampleEchoJob(boss, {
-      requestId: 'faz0-echo-001',
-      message: 'Harita masasi hazir: ğ ş ı İ',
-      createdAt: new Date().toISOString(),
-    });
+      const jobId = await enqueueSampleEchoJob(boss, {
+        requestId: 'faz0-echo-001',
+        message: 'Harita masasi hazir: ğ ş ı İ',
+        createdAt: new Date().toISOString(),
+      });
 
-    expect(jobId).toBeTruthy();
-    const result = await processedPromise;
-    expect(result.requestId).toBe('faz0-echo-001');
-    expect(result.echoedMessage).toBe('Harita masasi hazir: ğ ş ı İ');
+      expect(jobId).toBeTruthy();
+      const result = await processedPromise;
+      expect(result.requestId).toBe('faz0-echo-001');
+      expect(result.echoedMessage).toBe('Harita masasi hazir: ğ ş ı İ');
+    } finally {
+      clearTimeout(timeout);
+    }
   });
 });
