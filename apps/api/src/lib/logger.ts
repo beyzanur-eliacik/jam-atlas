@@ -3,10 +3,22 @@ import pino, { type DestinationStream, type Logger } from 'pino';
 export const SENSITIVE_REDACT_PATHS = [
   'password',
   '*.password',
+  'currentPassword',
+  '*.currentPassword',
+  'newPassword',
+  '*.newPassword',
+  'temporaryPassword',
+  '*.temporaryPassword',
   'passwordHash',
   '*.passwordHash',
   'token',
   '*.token',
+  'resetToken',
+  '*.resetToken',
+  'activationToken',
+  '*.activationToken',
+  'csrfToken',
+  '*.csrfToken',
   'tokenHash',
   '*.tokenHash',
   'secret',
@@ -19,6 +31,8 @@ export const SENSITIVE_REDACT_PATHS = [
   'req.headers.cookie',
   'headers.authorization',
   'headers.cookie',
+  'req.headers["x-csrf-token"]',
+  'headers["x-csrf-token"]',
 ];
 
 export function createLogger(options?: {
