@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams, useSearchParams } from 'react-router-dom';
+import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { EventThemeProvider, type ThemeSnapshotData } from '../components/EventThemeProvider';
 import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest, ApiClientError } from '../lib/api-client';
@@ -143,6 +143,14 @@ export function EventPublicPage() {
                 {theme && <span className="badge">Tema v{theme.version}</span>}
               </div>
               <h1 style={{ marginBottom: '0.25rem' }}>{event.title}</h1>
+              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+                <Link className="btn btn-primary" to={`/events/${event.slug}/apply`}>
+                  Başvur
+                </Link>
+                <Link className="btn" to="/applications/track">
+                  Başvuru Takip
+                </Link>
+              </div>
               <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
                 {event.location ?? 'Konum açıklanacak'} •{' '}
                 {event.contactEmail ?? 'İletişim eklenmedi'}

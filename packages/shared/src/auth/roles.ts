@@ -29,6 +29,9 @@ export const POLICY_RESOURCES = [
   'notification',
   'email_template',
   'file',
+  'application',
+  'selection_config',
+  'application_review',
 ] as const;
 
 export type PolicyResource = (typeof POLICY_RESOURCES)[number];
@@ -55,6 +58,14 @@ export const POLICY_ACTIONS = [
   'notification:update',
   'email_template:manage',
   'file:upload_public',
+  'application:list',
+  'application:read',
+  'application:manage',
+  'application:download_transcript',
+  'application:respond_own',
+  'selection_config:manage',
+  'application_review:write',
+  'application_review:read_own',
 ] as const;
 
 export type PolicyAction = (typeof POLICY_ACTIONS)[number];

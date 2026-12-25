@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { ValidationError } from './errors.js';
 
 export const MAX_PUBLIC_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+export const MAX_TRANSCRIPT_PDF_BYTES = 10 * 1024 * 1024; // 10 MB
 
 export type AllowedImageMime = 'image/png' | 'image/jpeg' | 'image/webp';
 
@@ -84,6 +85,50 @@ export function validatePublicImageFile(input: {
   return {
     mimeType: detectedMime,
     extension: MIME_EXTENSIONS[detectedMime],
+    sizeBytes: input.buffer.length,
+    sha256,
+  };
+}
+
+/**
+ * Transkript PDF dosyasini magic byte (%PDF-), MIME tipi ve 10 MB siniriyla dogrular.
+ * Sahte uzanti/MIME yuklemelerini engeller (PDF Madde 03, 24 & KT 02, 19).
+ */
+export function isPdfMagicBytes(buffer: Buffer): boolean {
+  if (buffer.length < 5) {
+    return false;
+  }
+  return buffer.subarray(0, 5).toString('ascii') === '%PDF-';
+}
+
+export function validateTranscriptPdfFile(input: {
+  buffer: Buffer;
+  declaredMimeType: string;
+  originalName: string;
+}): { mimeType: 'application/pdf'; extension: 'pdf'; sizeBytes: number; sha256: string } {
+  if (!input.buffer || input.buffer.length === 0) {
+    throw new ValidationError('Boş transkript dosyası yüklenemez.');
+  }
+
+  if (input.buffer.length > MAX_TRANSCRIPT_PDF_BYTES) {
+    throw new ValidationError('Transkript PDF dosyası en fazla 10 MB olabilir.');
+  }
+
+  if (input.declaredMimeType.toLowerCase() !== 'application/pdf') {
+    throw new ValidationError('Transkript yalnızca PDF (application/pdf) formatında olabilir.');
+  }
+
+  if (!isPdfMagicBytes(input.buffer)) {
+    throw new ValidationError(
+      'Dosya içeriği geçerli bir PDF değil (magic-byte doğrulaması başarısız).',
+    );
+  }
+
+  const sha256 = crypto.createHash('sha256').update(input.buffer).digest('hex');
+
+  return {
+    mimeType: 'application/pdf',
+    extension: 'pdf',
     sizeBytes: input.buffer.length,
     sha256,
   };

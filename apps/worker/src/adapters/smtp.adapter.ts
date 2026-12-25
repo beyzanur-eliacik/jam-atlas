@@ -107,6 +107,14 @@ export function renderOutboxTemplate(
     };
   }
 
+  if (templateKey === 'application_received') {
+    const trackingUrl = readField(payload, 'trackingUrl');
+    return {
+      text: `Merhaba ${fullName},\n\nBaşvurunuz alınmıştır. Takip bağlantınız: ${trackingUrl}\n`,
+      html: `<p>Merhaba <strong>${safeName}</strong>,</p><p>Başvurunuz alınmıştır.</p><p><a href="${escapeHtml(trackingUrl)}">Başvuru Takip Bağlantısı</a></p>`,
+    };
+  }
+
   return {
     text: `Merhaba ${fullName}, Jam Atlas bildirimi.`,
     html: `<p>Merhaba <strong>${safeName}</strong>, Jam Atlas bildirimi.</p>`,

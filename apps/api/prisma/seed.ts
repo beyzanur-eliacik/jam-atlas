@@ -2,6 +2,7 @@ import path from 'node:path';
 import { PrismaClient } from '@prisma/client';
 import { config as loadDotenv } from 'dotenv';
 import { hashPassword } from '../src/lib/password.js';
+import { hashToken } from '../src/lib/tokens.js';
 
 loadDotenv({ path: path.resolve(process.cwd(), '../../.env'), quiet: true });
 loadDotenv({ path: path.resolve(process.cwd(), '.env'), quiet: true });
@@ -325,7 +326,86 @@ async function main() {
     }
   }
 
-  console.log('Sentetik demo verileri yuklendi (3 etkinlik + temalar + hesaplar).');
+  await prisma.applicationFormSetting.upsert({
+    where: { eventId: event2026.id },
+    update: {},
+    create: {
+      eventId: event2026.id,
+      allowedEmailDomains: ['ogr.balikesir.edu.tr'],
+      fieldRules: {
+        studentNumber: 'required',
+        department: 'required',
+        studyYear: 'required',
+        githubUsername: 'optional',
+        motivation: 'required',
+        experienceSummary: 'optional',
+      },
+      requireTranscript: false,
+      decisionWindowHours: 72,
+      priorityYearBonus: 10,
+      previousRejectedBonus: 15,
+      githubScoreWeight: 20,
+    },
+  });
+
+  if ((await prisma.selectionCriterion.count({ where: { eventId: event2026.id } })) === 0) {
+    await prisma.selectionCriterion.createMany({
+      data: [
+        { eventId: event2026.id, code: 'motivation', label: 'Motivasyon ve Amaç', weight: 40, maxScore: 100, sortOrder: 1 },
+        { eventId: event2026.id, code: 'experience', label: 'Deneyim ve Projeler', weight: 40, maxScore: 100, sortOrder: 2 },
+        { eventId: event2026.id, code: 'team_fit', label: 'Ekip Uyumu ve İletişim', weight: 20, maxScore: 100, sortOrder: 3 },
+      ],
+    });
+  }
+
+  // Onceki yil reddedilen sentetik aday ornegi (2026 oncelik bonusu icin)
+  await prisma.application.upsert({
+    where: {
+      eventId_email: {
+        eventId: event2025.id,
+        email: 'sentetik.aday1@ogr.balikesir.edu.tr',
+      },
+    },
+    update: {},
+    create: {
+      eventId: event2025.id,
+      trackingTokenHash: hashToken('seed-track-2025-aday1'),
+      email: 'sentetik.aday1@ogr.balikesir.edu.tr',
+      fullName: 'Sentetik Aday Bir',
+      studentNumber: '2023000101',
+      department: 'Bilgisayar Mühendisliği',
+      studyYear: 2,
+      roleTrack: 'programmer',
+      githubUsername: 'octocat',
+      motivation: '2025 kampında deneyim kazanmak istiyorum.',
+      status: 'rejected',
+    },
+  });
+
+  await prisma.application.upsert({
+    where: {
+      eventId_email: {
+        eventId: event2026.id,
+        email: 'sentetik.aday1@ogr.balikesir.edu.tr',
+      },
+    },
+    update: {},
+    create: {
+      eventId: event2026.id,
+      trackingTokenHash: hashToken('seed-track-2026-aday1'),
+      email: 'sentetik.aday1@ogr.balikesir.edu.tr',
+      fullName: 'Sentetik Aday Bir',
+      studentNumber: '2023000101',
+      department: 'Bilgisayar Mühendisliği',
+      studyYear: 3,
+      roleTrack: 'programmer',
+      githubUsername: 'octocat',
+      motivation: 'Geçen yıl reddedildim, bu yıl hazır olarak tekrar başvuruyorum.',
+      status: 'submitted',
+    },
+  });
+
+  console.log('Sentetik demo verileri yuklendi (3 etkinlik + temalar + hesaplar + basvurular).');
 }
 
 main()

@@ -7,6 +7,7 @@ import { errorHandler } from './middlewares/error-handler.js';
 import { mustChangePasswordGate } from './middlewares/must-change-password.middleware.js';
 import { sessionMiddleware } from './middlewares/session.middleware.js';
 import { announcementRouter } from './routes/announcement.route.js';
+import { applicationRouter } from './routes/application.route.js';
 import { auditRouter } from './routes/audit.route.js';
 import { authRouter } from './routes/auth.route.js';
 import { emailTemplateRouter } from './routes/email-template.route.js';
@@ -37,6 +38,7 @@ export function createApp(): Express {
   app.use('/api/audit-logs', auditRouter);
   app.use('/api/events', eventRouter);
   app.use('/api/announcements', announcementRouter);
+  app.use('/api/applications', applicationRouter);
   app.use('/api/email-templates', emailTemplateRouter);
   app.use('/api/files', fileRouter);
 
