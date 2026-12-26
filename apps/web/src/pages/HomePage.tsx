@@ -52,8 +52,6 @@ export function HomePage() {
         <div>
           <div className="atlas-kicker">
             <span>Balıkesir Üniversitesi</span>
-            <span>·</span>
-            <span>Bilgisayar Mühendisliği</span>
           </div>
           <h1 style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>
             Oyun Geliştirme Kampı ve Game Jam Atlası
