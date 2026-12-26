@@ -1,0 +1,80 @@
+﻿import { getPrisma } from '../lib/prisma.js';
+
+export const journeyService = {
+  async getPersonalJourney(eventId: string, userId: string) {
+    const prisma = getPrisma();
+
+    const [event, certificates, votesCount, teams] = await Promise.all([
+      prisma.event.findUnique({
+        where: { id: eventId },
+        select: { id: true, title: true, createdAt: true },
+      }),
+      prisma.certificate.findMany({
+        where: { eventId, userId },
+        select: { id: true, role: true, code: true, issuedAt: true },
+        orderBy: { issuedAt: 'desc' },
+      }),
+      prisma.vote.count({
+        where: { voterId: userId, submission: { eventId } },
+      }),
+      prisma.team.findMany({
+        where: { eventId, members: { some: { userId } } },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          submissions: {
+            select: { id: true, title: true, status: true, submittedAt: true, publishedAt: true },
+          },
+        },
+      }),
+    ]);
+
+    if (!event) return null;
+
+    const timeline: Array<{ date: string; category: string; title: string; detail: string }> = [
+      {
+        date: event.createdAt.toISOString(),
+        category: 'BAŞVURU',
+        title: `${event.title} bölgesine katılım`,
+        detail: 'Etkinlik kaydı ve kişisel yolculuk başlangıcı',
+      },
+    ];
+
+    for (const team of teams) {
+      for (const sub of team.submissions) {
+        if (sub.submittedAt) {
+          timeline.push({
+            date: sub.submittedAt.toISOString(),
+            category: 'GÖREV',
+            title: `Oyun teslimi: ${sub.title}`,
+            detail: `Ekip: ${team.name} · Durum: ${sub.status}`,
+          });
+        }
+      }
+    }
+
+    for (const cert of certificates) {
+      timeline.push({
+        date: cert.issuedAt.toISOString(),
+        category: 'BELGE',
+        title: `Sertifika: ${cert.role}`,
+        detail: `Doğrulama kodu: ${cert.code}`,
+      });
+    }
+
+    timeline.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+    return {
+      event,
+      summary: {
+        teamCount: teams.length,
+        submissionCount: teams.reduce((acc, t) => acc + t.submissions.length, 0),
+        votesCast: votesCount,
+        certificateCount: certificates.length,
+      },
+      certificates: certificates.map((c) => ({ ...c, status: 'AKTİF' })),
+      timeline,
+    };
+  },
+};
