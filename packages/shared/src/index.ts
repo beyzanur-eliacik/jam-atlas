@@ -10,3 +10,4 @@ export * from './attendance/attendance.schema.js';
 
 export * from './training/training.schema.js';
 export * from './jam/index.js';
+export * from './submissions/index.js';
