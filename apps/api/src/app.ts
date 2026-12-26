@@ -21,6 +21,7 @@ import { votingRouter } from './routes/voting.route.js';
 import { mediaRouter } from './routes/media.route.js';
 import { journeyRouter } from './routes/journey.route.js';
 import { reportsRouter } from './routes/reports.route.js';
+import { notificationsRouter } from './routes/notifications.route.js';
 import { payoutRouter } from './routes/payout.route.js';
 import { roleRouter } from './routes/role.route.js';
 import { trainingRouter } from './routes/training.route.js';
@@ -59,6 +60,7 @@ export function createApp(): Express {
   app.use('/api', mediaRouter);
   app.use('/api', journeyRouter);
   app.use('/api', reportsRouter);
+  app.use('/api', notificationsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Istenen API uc noktasi bulunamadi.'));
