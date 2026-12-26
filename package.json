@@ -1,39 +1,46 @@
 {
-  "name": "jam-atlas",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Balikesir Universitesi Oyun Gelistirme Kampi ve Game Jam Yonetim Platformu",
-  "engines": {
-    "node": ">=26.0.0 <27.0.0",
-    "pnpm": ">=12.0.0"
-  },
-  "packageManager": "pnpm@12.26.0",
-  "scripts": {
-    "dev:api": "pnpm --filter @jam-atlas/api dev",
-    "dev:worker": "pnpm --filter @jam-atlas/worker dev",
-    "dev:web": "pnpm --filter @jam-atlas/web dev",
-    "build": "pnpm -r build",
-    "lint": "eslint .",
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "typecheck": "pnpm -r typecheck",
-    "test": "pnpm --workspace-concurrency=1 -r test",
-    "test:unit": "pnpm --filter @jam-atlas/api test:unit",
-    "test:integration": "pnpm --filter @jam-atlas/api test:integration && pnpm --filter @jam-atlas/worker test:integration",
-    "db:migrate:dev": "pnpm --filter @jam-atlas/api db:migrate:dev",
-    "db:migrate:deploy": "pnpm --filter @jam-atlas/api db:migrate:deploy",
-    "db:migrate:test": "pnpm --filter @jam-atlas/api db:migrate:test",
-    "db:seed": "pnpm --filter @jam-atlas/api db:seed",
-    "db:generate": "pnpm --filter @jam-atlas/api db:generate"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.39.0",
-    "@types/node": "^24.10.0",
-    "eslint": "^9.39.0",
-    "eslint-config-prettier": "^10.1.0",
-    "eslint-plugin-boundaries": "^5.4.0",
-    "prettier": "^3.7.0",
-    "typescript": "^5.9.3",
-    "typescript-eslint": "^8.49.0"
-  }
+    "name":  "jam-atlas",
+    "version":  "0.1.0",
+    "private":  true,
+    "description":  "Balikesir Universitesi Oyun Gelistirme Kampi ve Game Jam Yonetim Platformu",
+    "engines":  {
+                    "node":  "\u003e=26.0.0 \u003c27.0.0",
+                    "pnpm":  "\u003e=12.0.0"
+                },
+    "packageManager":  "pnpm@12.26.0",
+    "scripts":  {
+                    "dev:api":  "pnpm --filter @jam-atlas/api dev",
+                    "dev:worker":  "pnpm --filter @jam-atlas/worker dev",
+                    "dev:web":  "pnpm --filter @jam-atlas/web dev",
+                    "build":  "pnpm -r build",
+                    "lint":  "eslint .",
+                    "format":  "prettier --write .",
+                    "format:check":  "prettier --check .",
+                    "typecheck":  "pnpm -r typecheck",
+                    "test":  "pnpm --workspace-concurrency=1 -r test",
+                    "test:unit":  "pnpm --filter @jam-atlas/api test:unit",
+                    "test:integration":  "pnpm --filter @jam-atlas/api test:integration \u0026\u0026 pnpm --filter @jam-atlas/worker test:integration",
+                    "db:migrate:dev":  "pnpm --filter @jam-atlas/api db:migrate:dev",
+                    "db:migrate:deploy":  "pnpm --filter @jam-atlas/api db:migrate:deploy",
+                    "db:migrate:test":  "pnpm --filter @jam-atlas/api db:migrate:test",
+                    "db:seed":  "pnpm --filter @jam-atlas/api db:seed",
+                    "db:generate":  "pnpm --filter @jam-atlas/api db:generate"
+                },
+    "devDependencies":  {
+                            "@eslint/js":  "^9.39.0",
+                            "@types/node":  "^24.10.0",
+                            "eslint":  "^9.39.0",
+                            "eslint-config-prettier":  "^10.1.0",
+                            "eslint-plugin-boundaries":  "^5.4.0",
+                            "prettier":  "^3.7.0",
+                            "typescript":  "^5.9.3",
+                            "typescript-eslint":  "^8.49.0"
+                        },
+    "pnpm":  {
+                 "overrides":  {
+                                   "deepmerge-ts":  "\u003e=8.0.0",
+                                   "effect":  "\u003e=3.22.1",
+                                   "cron-parser":  "\u003e=5.10.1"
+                               }
+             }
 }
