@@ -62,16 +62,18 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği **İleri İnternet Programlam
 - Birim ve entegrasyon testleri: `pnpm test`
 - Tüm paketleri derleme: `pnpm build`
 
-## Yerel Servis Adresleri
+## Canlı Yayın ve Yerel Servis Adresleri
 
-- Web Uygulaması: `http://localhost:5173` (Tipografi testi: `/tipografi-test`)
-- API Sağlık Kontrolü: `http://localhost:4000/health`
-- Mailpit (E-posta ön izleme): `http://localhost:8025`
-- MinIO Konsolu: `http://localhost:9001` (`private`, `public`, `games` kovaları)
+- **Canlı Web Uygulaması (HTTPS):** https://jam-atlas.vercel.app
+- **Canlı API Sağlık Kontrolü (HTTPS):** https://jam-atlas-api.onrender.com/health
+- **Yerel Web Uygulaması:** `http://localhost:5173` (Tipografi testi: `/tipografi-test`)
+- **Yerel API Sağlık Kontrolü:** `http://localhost:4000/health`
+- **Yerel Mailpit (E-posta ön izleme):** `http://localhost:8025`
+- **Yerel MinIO Konsolu:** `http://localhost:9001` (`private`, `public`, `games` kovaları)
 
-## Demo Hesapları (Geliştirme / Test)
+## Demo Hesapları
 
-`pnpm db:seed` komutu her rol için sentetik test hesapları oluşturur. Tüm normal hesapların parolası `DemoJamAtlas2026!`, ilk girişte parola değiştirme akışını test eden hesabın parolası ise `TempJamAtlas2026!`'dir.
+Canlı demo sitesinde (`https://jam-atlas.vercel.app/login`) veya yerelde `pnpm db:seed` çalıştırıldıktan sonra aşağıdaki sentetik hesaplarla giriş yapabilirsiniz. Tüm normal hesapların parolası `DemoJamAtlas2026!`, ilk girişte parola değiştirme akışını test eden hesabın parolası ise `TempJamAtlas2026!`'dir.
 
 | Rol                                       | E-posta                                 | Kapsam                        | Parola              |
 | ----------------------------------------- | --------------------------------------- | ----------------------------- | ------------------- |
