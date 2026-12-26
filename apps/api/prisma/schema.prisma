@@ -1004,6 +1004,7 @@ model Certificate {
   role      String   @default("Katılımcı")
   code      String   @unique
   issuedAt  DateTime @default(now())
+  revokedAt DateTime?
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)

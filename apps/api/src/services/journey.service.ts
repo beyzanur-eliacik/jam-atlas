@@ -11,7 +11,7 @@ export const journeyService = {
       }),
       prisma.certificate.findMany({
         where: { eventId, userId },
-        select: { id: true, role: true, code: true, issuedAt: true },
+        select: { id: true, role: true, code: true, issuedAt: true, revokedAt: true },
         orderBy: { issuedAt: 'desc' },
       }),
       prisma.vote.count({
@@ -55,10 +55,11 @@ export const journeyService = {
     }
 
     for (const cert of certificates) {
+      const statusLabel = cert.revokedAt ? 'İPTAL' : 'AKTİF';
       timeline.push({
         date: cert.issuedAt.toISOString(),
         category: 'BELGE',
-        title: `Sertifika: ${cert.role}`,
+        title: `Sertifika: ${cert.role} (${statusLabel})`,
         detail: `Doğrulama kodu: ${cert.code}`,
       });
     }
@@ -73,7 +74,14 @@ export const journeyService = {
         votesCast: votesCount,
         certificateCount: certificates.length,
       },
-      certificates: certificates.map((c) => ({ ...c, status: 'AKTİF' })),
+      certificates: certificates.map((c) => ({
+        id: c.id,
+        role: c.role,
+        code: c.code,
+        issuedAt: c.issuedAt,
+        revokedAt: c.revokedAt,
+        status: c.revokedAt ? 'İPTAL' : 'AKTİF',
+      })),
       timeline,
     };
   },
