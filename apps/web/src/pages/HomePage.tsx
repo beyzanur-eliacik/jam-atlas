@@ -189,7 +189,7 @@ export function HomePage() {
       )}
 
       <footer className="atlas-footer-status">
-        <span>Jam Atlas · Balıkesir Üniversitesi Bilgisayar Mühendisliği</span>
+        <span>Jam Atlas · Balıkesir Üniversitesi</span>
         <span className="mono">
           Servis: {health ? (apiOk ? 'Çevrimiçi' : 'Çevrimdışı') : '...'} · Veritabanı:{' '}
           {health ? dbStatus : '...'}
