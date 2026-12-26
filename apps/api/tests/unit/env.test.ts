@@ -31,4 +31,10 @@ describe('env dogrulamasi', () => {
   it('kisa SESSION_SECRET degerini reddeder', () => {
     expect(() => parseEnv({ ...validRawEnv, SESSION_SECRET: 'kisa' })).toThrow(/SESSION_SECRET/);
   });
+
+  it('API_PORT yoksa PORT degiskenini kullanir', () => {
+    const { API_PORT: _, ...withoutApiPort } = validRawEnv;
+    const parsed = parseEnv({ ...withoutApiPort, PORT: '10000' });
+    expect(parsed.API_PORT).toBe(10000);
+  });
 });

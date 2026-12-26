@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: jam-atlas-api
+    runtime: docker
+    dockerfilePath: ./docker/Dockerfile.api
+    dockerContext: .
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: API_HOST
+        value: 0.0.0.0
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        value: https://jam-atlas.vercel.app
+      - key: GAMES_ORIGIN
+        value: https://games.jam-atlas.vercel.app
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: OUTBOX_ENCRYPTION_KEY
+        generateValue: true
+      - key: ALLOWED_STUDENT_EMAIL_DOMAINS
+        value: ogr.balikesir.edu.tr
+      - key: PUBLIC_STORAGE_BASE_URL
+        value: https://jam-atlas.vercel.app/public
