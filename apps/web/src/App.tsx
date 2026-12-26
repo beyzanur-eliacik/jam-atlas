@@ -15,6 +15,7 @@ import { GamePlayerPage } from './pages/GamePlayerPage';
 import { VotingResultsPage } from './pages/VotingResultsPage';
 import { EventShowcasePage } from './pages/EventShowcasePage';
 import { JourneyPage } from './pages/JourneyPage';
+import { ArchiveReportPage } from './pages/ArchiveReportPage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { EventAdminPage } from './pages/EventAdminPage';
 import { EventApplicationsAdminPage } from './pages/EventApplicationsAdminPage';
@@ -125,7 +126,8 @@ export function App() {
             <Route path="/submissions/:submissionId/play" element={<ProtectedRoute><GamePlayerPage />
             <Route path="/events/:eventId/voting" element={<ProtectedRoute><VotingResultsPage />
             <Route path="/events/:eventId/showcase" element={<ProtectedRoute><EventShowcasePage />
-            <Route path="/events/:eventId/journey" element={<ProtectedRoute><JourneyPage /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} />
+            <Route path="/events/:eventId/journey" element={<ProtectedRoute><JourneyPage />
+            <Route path="/events/:eventId/archive" element={<ProtectedRoute><ArchiveReportPage /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} />
                 </ProtectedRoute>
               }
             />
