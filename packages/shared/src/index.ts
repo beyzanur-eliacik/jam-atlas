@@ -12,3 +12,4 @@ export * from './training/training.schema.js';
 export * from './jam/index.js';
 export * from './submissions/index.js';
 export * from './voting/index.js';
+export * from './media/index.js';

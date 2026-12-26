@@ -134,6 +134,9 @@ model Event {
   jamConfig JamConfig?
   submissions GameSubmission[]
   votingCriteria VotingCriterion[]
+  mediaAssets  MediaAsset[]
+  certificates Certificate[]
+  sponsors     Sponsor[]
 }
 
 model EventThemeSnapshot {
@@ -298,6 +301,7 @@ model User {
   compatScoresAsB     TeamCompatibilityScore[] @relation("CompatUserB")
   teamHeartbeats      TeamHeartbeat[]
   votes Vote[]
+  certificates Certificate[]
 }
 
 model Session {
@@ -964,4 +968,63 @@ model Vote {
   @@index([submissionId])
   @@index([criterionId])
   @@index([voterId])
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+  DOCUMENT
+}
+
+enum SponsorTier {
+  PLATINUM
+  GOLD
+  SILVER
+  COMMUNITY
+}
+
+model MediaAsset {
+  id        String    @id @default(uuid()) @db.Uuid
+  eventId   String    @db.Uuid
+  title     String
+  type      MediaType @default(IMAGE)
+  url       String
+  caption   String?
+  createdAt DateTime  @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
+}
+
+model Certificate {
+  id        String   @id @default(uuid()) @db.Uuid
+  eventId   String   @db.Uuid
+  userId    String   @db.Uuid
+  role      String   @default("Katılımcı")
+  code      String   @unique
+  issuedAt  DateTime @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId, role])
+  @@index([eventId])
+  @@index([userId])
+}
+
+model Sponsor {
+  id                 String      @id @default(uuid()) @db.Uuid
+  eventId            String      @db.Uuid
+  name               String
+  tier               SponsorTier @default(COMMUNITY)
+  contributionAmount Float       @default(0)
+  currency           String      @default("TRY")
+  logoUrl            String?
+  websiteUrl         String?
+  createdAt          DateTime    @default(now())
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId])
 }
