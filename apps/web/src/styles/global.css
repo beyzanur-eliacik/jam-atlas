@@ -610,3 +610,59 @@ a {
   color: var(--color-danger);
   border-color: var(--color-danger);
 }
+
+/* Faz 3 form ve tablo yardimci siniflari (.stack, .muted) */
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.muted {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+}
+
+.stack label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-weight: 600;
+  font-size: 0.92rem;
+}
+
+.stack input:not([type='checkbox']):not([type='radio']),
+.stack select,
+.stack textarea,
+form input[type='text']:not(.input),
+form input[type='email']:not(.input),
+form input[type='password']:not(.input),
+form select:not(.select),
+form textarea:not(.textarea) {
+  width: 100%;
+  font-family: var(--font-sans);
+  font-size: 0.95rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+.stack textarea {
+  min-height: 96px;
+  resize: vertical;
+}
+
+.card table:not(.data-table) {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.card table:not(.data-table) th,
+.card table:not(.data-table) td {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--border-subtle);
+}
