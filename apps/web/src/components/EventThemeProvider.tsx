@@ -23,14 +23,23 @@ const FONT_STACKS: Record<string, string> = {
 
 export function buildEventThemeVars(theme: ThemeSnapshotData | null | undefined): CSSProperties {
   if (!theme) return {};
+
+  const isDarkMode =
+    typeof document !== 'undefined' &&
+    document.documentElement.getAttribute('data-theme') === 'dark';
+
   return {
     '--color-primary': theme.primaryColor,
     '--color-accent': theme.accentColor,
-    '--bg-surface': theme.surfaceColor,
-    '--bg-canvas': theme.canvasColor,
+    ...(!isDarkMode
+      ? {
+          '--bg-surface': theme.surfaceColor,
+          '--bg-canvas': theme.canvasColor,
+          backgroundColor: theme.canvasColor,
+        }
+      : {}),
     '--font-display': FONT_STACKS[theme.fontDisplay] ?? FONT_STACKS['Fraunces'],
     '--font-sans': FONT_STACKS[theme.fontSans] ?? FONT_STACKS['IBM Plex Sans'],
-    backgroundColor: theme.canvasColor,
     padding: '1rem',
     borderRadius: '14px',
     ...(theme.backgroundUrl
