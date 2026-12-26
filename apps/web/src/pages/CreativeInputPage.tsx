@@ -31,16 +31,16 @@ export function CreativeInputPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Yaratıcı Girdiler ve Fikir Havuzu</h1>
+      <h1 className="text-2xl font-bold">Keşif Öncesi Yaratıcı Girdiler</h1>
       {items.length === 0 ? (
         <p className="text-gray-500">Henüz yaratıcı girdi eklenmemiş.</p>
       ) : (
         <div className="grid gap-4">
           {items.map((item) => (
-            <div key={item.id} className="rounded-lg border p-4 bg-white shadow-sm space-y-2">
+            <div key={item.id} className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-2">
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{item.ideaTitle}</h2>
-                <span className="text-xs px-2 py-1 rounded bg-blue-50 text-blue-700">{item.preferredRole}</span>
+                <span className="text-xs px-2 py-1 rounded bg-[#1D5C7A]/10 text-[#1D5C7A]">{item.preferredRole}</span>
               </div>
               <p className="text-sm text-gray-700">{item.pitch}</p>
               <div className="flex flex-wrap gap-2">

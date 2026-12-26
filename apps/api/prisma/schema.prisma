@@ -131,6 +131,7 @@ model Event {
   creativeInputs      CreativeInput[]
   teams               Team[]
   compatibilityScores TeamCompatibilityScore[]
+  jamConfig JamConfig?
 }
 
 model EventThemeSnapshot {
@@ -732,6 +733,9 @@ model CreativeInput {
   preferredRole String
   skills        String[]
   availability  String?
+  colors       String[] @default([])
+  concepts     String[] @default([])
+  oneLiner     String?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 
@@ -751,6 +755,11 @@ model Team {
   status      TeamStatus @default(FORMING)
   maxMembers  Int        @default(4)
   tableNumber String?
+  githubRepoUrl      String?
+  heartbeatStatus    HeartbeatHealth @default(SILENT)
+  lastCommitAt       DateTime?
+  heartbeatStale     Boolean         @default(false)
+  heartbeatUpdatedAt DateTime?
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
 
@@ -830,4 +839,32 @@ model TeamHeartbeat {
   author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
 
   @@index([teamId, createdAt])
+}
+enum HeartbeatHealth {
+  ACTIVE
+  SLOW
+  SILENT
+}
+
+model JamConfig {
+  id                    String   @id @default(uuid()) @db.Uuid
+  eventId               String   @unique @db.Uuid
+  randomSeed            Int      @default(42)
+  weightTechOverlap     Float    @default(1.0)
+  enableTechOverlap     Boolean  @default(true)
+  weightSkillBalance    Float    @default(1.0)
+  enableSkillBalance    Boolean  @default(true)
+  weightColorHarmony    Float    @default(0.8)
+  enableColorHarmony    Boolean  @default(true)
+  weightConceptMatch    Float    @default(0.8)
+  enableConceptMatch    Boolean  @default(true)
+  weightDiversity       Float    @default(1.0)
+  enableDiversity       Boolean  @default(true)
+  weightNewAcquaintance Float    @default(1.2)
+  enableNewAcquaintance Boolean  @default(true)
+  activeThresholdHours  Int      @default(12)
+  slowThresholdHours    Int      @default(36)
+  updatedAt             DateTime @updatedAt
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
 }
