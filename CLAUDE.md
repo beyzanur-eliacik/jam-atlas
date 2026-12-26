@@ -1,6 +1,6 @@
 # Jam Atlas — Proje Kuralları (CLAUDE.md)
 
-Bu dosya, Balıkesir Üniversitesi Bilgisayar Mühendisliği "İleri İnternet Programlama" dönem projesi olan **Jam Atlas** (Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu) için bağlayıcı mühendislik kurallarını tanımlar. Kaynak gereksinimler: [docs/gereksinimler.pdf](docs/gereksinimler.pdf).
+Bu dosya, Balıkesir Üniversitesi Bilgisayar Mühendisliği "İleri İnternet Programlama" dönem projesi olan **Jam Atlas** (Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu) için bağlayıcı mühendislik kurallarını tanımlar.
 
 ## 1. Mimari ve Yığın (docs/decisions/ADR-001.md)
 

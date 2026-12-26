@@ -1,7 +1,6 @@
 # Jam Atlas — BAÜN Oyun Geliştirme Kampı ve Game Jam Yönetim Platformu
 
 Balıkesir Üniversitesi Bilgisayar Mühendisliği **İleri İnternet Programlama** dönem projesi.
-Kaynak gereksinimler: [docs/gereksinimler.pdf](docs/gereksinimler.pdf).
 
 ## Mimari Özeti
 
