@@ -30,15 +30,15 @@ export function HeartbeatsPage() {
 
   return (
     <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Takım Kalp Atışları</h1>
+      <h1 className="text-2xl font-bold">Keşif Ekibi Feneri (Kalp Atışı)</h1>
       {items.length === 0 ? (
         <p className="text-gray-500">Henüz kalp atışı kaydı bulunmuyor.</p>
       ) : (
         <div className="grid gap-3">
           {items.map((h) => (
-            <div key={h.id} className="rounded-lg border p-4 bg-white shadow-sm space-y-1">
+            <div key={h.id} className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-xs px-2 py-0.5 rounded bg-gray-100 font-medium">{h.mood}</span>
+                <span className="text-xs px-2 py-0.5 rounded bg-[#6E8B74]/20 text-[#1F2A33] font-medium">{h.mood}</span>
                 <span className="text-xs text-gray-500">{new Date(h.createdAt).toLocaleString('tr-TR')}</span>
               </div>
               <p className="text-sm text-gray-800">{h.summary}</p>

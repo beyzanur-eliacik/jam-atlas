@@ -1,4 +1,6 @@
 import { Router } from 'express';
+import { jamConfigService } from '../services/jam-config.service.js';
+import { updateJamConfigSchema } from '@jam-atlas/shared';
 import { jamController } from '../controllers/jam.controller.js';
 
 export const jamRouter: Router = Router();
@@ -23,3 +25,5 @@ jamRouter.get('/events/:eventId/compatibility/me', jamController.listCompatibili
 // Heartbeats
 jamRouter.get('/teams/:teamId/heartbeats', jamController.listHeartbeats);
 jamRouter.post('/teams/:teamId/heartbeats', jamController.createHeartbeat);
+jamRouter.get('/events/:eventId/jam-config', async (req, res, next) => { try { const cfg = await jamConfigService.getOrCreate(req.params.eventId); res.json(cfg); } catch (e) { next(e); } });
+jamRouter.put('/events/:eventId/jam-config', async (req, res, next) => { try { const parsed = updateJamConfigSchema.parse(req.body); const cfg = await jamConfigService.update(req.params.eventId, parsed); res.json(cfg); } catch (e) { next(e); } });
