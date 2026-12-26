@@ -13,6 +13,7 @@ import { TeamsPage } from './pages/TeamsPage';
 import { SubmissionsPage } from './pages/SubmissionsPage';
 import { GamePlayerPage } from './pages/GamePlayerPage';
 import { VotingResultsPage } from './pages/VotingResultsPage';
+import { EventShowcasePage } from './pages/EventShowcasePage';
 import { ChangePasswordPage } from './pages/ChangePasswordPage';
 import { EventAdminPage } from './pages/EventAdminPage';
 import { EventApplicationsAdminPage } from './pages/EventApplicationsAdminPage';
@@ -121,7 +122,8 @@ export function App() {
             <Route path="/teams/:teamId/heartbeats" element={<ProtectedRoute><HeartbeatsPage />
             <Route path="/events/:eventId/submissions" element={<ProtectedRoute><SubmissionsPage /></ProtectedRoute>} />
             <Route path="/submissions/:submissionId/play" element={<ProtectedRoute><GamePlayerPage />
-            <Route path="/events/:eventId/voting" element={<ProtectedRoute><VotingResultsPage /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} />
+            <Route path="/events/:eventId/voting" element={<ProtectedRoute><VotingResultsPage />
+            <Route path="/events/:eventId/showcase" element={<ProtectedRoute><EventShowcasePage /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} />
                 </ProtectedRoute>
               }
             />
