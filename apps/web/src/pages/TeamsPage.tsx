@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface TeamMemberItem {
@@ -33,42 +34,46 @@ export function TeamsPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Takımlar yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Takımlar yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Keşif Ekipleri</h1>
+    <main className="card">
+      <span className="badge">Keşif Ekipleri</span>
+      <h1 style={{ marginTop: '0.5rem' }}>Keşif Ekipleri</h1>
       {teams.length === 0 ? (
-        <p className="text-gray-500">Henüz kurulmuş takım bulunmuyor.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Henüz kurulmuş takım bulunmuyor.</p>
       ) : (
-        <div className="grid gap-4">
+        <div className="grid-2">
           {teams.map((t) => (
-            <div
-              key={t.id}
-              className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{t.name}</h2>
-                <span className="text-xs px-2 py-1 rounded bg-gray-100">{t.status}</span>
+            <article key={t.id} className="atlas-item">
+              <div className="atlas-item-head">
+                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{t.name}</h2>
+                <span className="badge">{t.status}</span>
               </div>
-              {t.description && <p className="text-sm text-gray-600">{t.description}</p>}
-              <div className="text-xs text-gray-500 flex flex-wrap gap-4">
+              {t.description && (
+                <p style={{ margin: '0.35rem 0', color: 'var(--text-secondary)' }}>
+                  {t.description}
+                </p>
+              )}
+              <div className="atlas-meta" style={{ marginBottom: '0.75rem' }}>
                 <span>
                   Üyeler: {t.members.length} / {t.maxMembers}
                 </span>
                 {t.tableNumber && <span>Masa: {t.tableNumber}</span>}
               </div>
-              <Link
-                to={`/teams/${t.id}/heartbeats`}
-                className="inline-block text-sm text-[#B34A22] hover:underline"
-              >
+              <Link to={`/teams/${t.id}/heartbeats`} className="btn">
                 Feneri (Kalp Atışını) Görüntüle
               </Link>
-            </div>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface PayoutEntry {
@@ -30,54 +31,63 @@ export function PayoutsPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Hakediş defteri yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Hakediş defteri yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Eğitmen Hakediş Defteri</h1>
-        <a
-          href={`/api/events/${eventId}/payouts/export.csv`}
-          className="px-3 py-2 text-sm rounded bg-blue-600 text-white hover:bg-blue-700"
-        >
+    <main className="card">
+      <div className="atlas-item-head" style={{ marginBottom: '1rem' }}>
+        <div>
+          <span className="badge">Şeffaf Defter (Append-Only)</span>
+          <h1 style={{ marginTop: '0.5rem', marginBottom: 0 }}>Eğitmen Hakediş Defteri</h1>
+        </div>
+        <a href={`/api/events/${eventId}/payouts/export.csv`} className="btn btn-primary">
           CSV İndir
         </a>
       </div>
       {entries.length === 0 ? (
-        <p className="text-gray-500">Görüntülenecek hakediş kaydı bulunmuyor.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Görüntülenecek hakediş kaydı bulunmuyor.</p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border">
-          <table className="min-w-full text-sm">
-            <thead className="bg-gray-50 text-left">
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
               <tr>
-                <th className="p-3">Tür</th>
-                <th className="p-3">Süre (dk)</th>
-                <th className="p-3">Saatlik Ücret</th>
-                <th className="p-3">Tutar</th>
-                <th className="p-3">Durum</th>
-                <th className="p-3">Not</th>
+                <th>Tür</th>
+                <th>Süre (dk)</th>
+                <th>Saatlik Ücret</th>
+                <th>Tutar</th>
+                <th>Durum</th>
+                <th>Not</th>
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {entries.map((e) => (
                 <tr key={e.id}>
-                  <td className="p-3">{e.entryType}</td>
-                  <td className="p-3">{e.appliedMinutes}</td>
-                  <td className="p-3">
+                  <td>{e.entryType}</td>
+                  <td>{e.appliedMinutes}</td>
+                  <td>
                     {e.appliedHourlyRate} {e.currency}
                   </td>
-                  <td className="p-3 font-medium">
-                    {e.amount} {e.currency}
+                  <td>
+                    <strong>
+                      {e.amount} {e.currency}
+                    </strong>
                   </td>
-                  <td className="p-3">{e.status}</td>
-                  <td className="p-3 text-gray-600">{e.note ?? '-'}</td>
+                  <td>
+                    <span className="badge">{e.status}</span>
+                  </td>
+                  <td style={{ color: 'var(--text-secondary)' }}>{e.note ?? '-'}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       )}
-    </div>
+    </main>
   );
 }

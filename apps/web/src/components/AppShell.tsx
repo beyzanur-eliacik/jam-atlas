@@ -23,12 +23,44 @@ export function AppShell({ children }: { children: ReactNode }) {
       </a>
 
       <header className="topbar">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-          <span className="badge">BAÜN</span>
-          <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.25rem' }}>
-            Jam Atlas
-          </strong>
-        </div>
+        <NavLink to="/" className="brand-mark">
+          <span className="brand-seal" aria-hidden="true">
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+            >
+              <circle cx="12" cy="12" r="9" />
+              <polygon
+                points="15.5,8.5 13.5,13.5 8.5,15.5 10.5,10.5"
+                fill="currentColor"
+                stroke="none"
+              />
+              <line x1="12" y1="2" x2="12" y2="4" />
+              <line x1="12" y1="20" x2="12" y2="22" />
+              <line x1="2" y1="12" x2="4" y2="12" />
+              <line x1="20" y1="12" x2="22" y2="12" />
+            </svg>
+          </span>
+          <span>
+            <strong
+              style={{
+                fontFamily: 'var(--font-display)',
+                fontSize: '1.2rem',
+                display: 'block',
+                lineHeight: 1.1,
+              }}
+            >
+              Jam Atlas
+            </strong>
+            <span className="mono" style={{ fontSize: '0.7rem', color: 'var(--text-secondary)' }}>
+              BAÜN · Oyun Kampı
+            </span>
+          </span>
+        </NavLink>
 
         <nav className="nav-links" aria-label="Ana gezinme">
           <NavLink to="/" end className="nav-link">
@@ -36,9 +68,6 @@ export function AppShell({ children }: { children: ReactNode }) {
           </NavLink>
           <NavLink to="/events" className="nav-link">
             Etkinlikler
-          </NavLink>
-          <NavLink to="/tipografi-test" className="nav-link">
-            Tipografi &amp; Tema
           </NavLink>
 
           {user ? (
@@ -65,14 +94,9 @@ export function AppShell({ children }: { children: ReactNode }) {
               </button>
             </>
           ) : (
-            <>
-              <NavLink to="/login" className="nav-link">
-                Giriş Yap
-              </NavLink>
-              <NavLink to="/register" className="nav-link">
-                Kayıt Ol
-              </NavLink>
-            </>
+            <NavLink to="/login" className="nav-link">
+              Giriş Yap
+            </NavLink>
           )}
 
           <ThemeToggle />

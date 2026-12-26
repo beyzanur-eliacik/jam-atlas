@@ -1,5 +1,5 @@
 ﻿import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
 interface JourneySummary {
@@ -45,82 +45,134 @@ export function JourneyPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
-  if (error || !data) return <div className="p-6 text-red-600">{error ?? 'Veri bulunamadı.'}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yükleniyor...
+      </div>
+    );
+  if (error || !data)
+    return <div className="banner banner-error">{error ?? 'Veri bulunamadı.'}</div>;
 
   return (
-    <div className="p-6 space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-[#1F2A33]">Kişisel Yolculuğum</h1>
-        <p className="text-sm text-[#1F2A33]/75">
+    <main>
+      <section className="card">
+        <span className="badge">Pasaport &amp; Yolculuk</span>
+        <h1 style={{ marginTop: '0.5rem', marginBottom: '0.25rem' }}>Kişisel Yolculuğum</h1>
+        <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
           {data.event.title} — Yalnızca size ait başvuru, görev ve belge çizelgesi
         </p>
-      </div>
+      </section>
 
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33]">
-          <div className="text-xs text-[#1D5C7A]">Ekip</div>
-          <div className="text-xl font-bold">{data.summary.teamCount}</div>
+      <section className="atlas-stat-grid">
+        <div className="atlas-stat">
+          <div className="atlas-stat-label">Ekip</div>
+          <div className="atlas-stat-value">{data.summary.teamCount}</div>
         </div>
-        <div className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33]">
-          <div className="text-xs text-[#1D5C7A]">Oyun Teslimi</div>
-          <div className="text-xl font-bold">{data.summary.submissionCount}</div>
+        <div className="atlas-stat">
+          <div className="atlas-stat-label">Oyun Teslimi</div>
+          <div className="atlas-stat-value">{data.summary.submissionCount}</div>
         </div>
-        <div className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33]">
-          <div className="text-xs text-[#1D5C7A]">Kullanılan Oy</div>
-          <div className="text-xl font-bold">{data.summary.votesCast}</div>
+        <div className="atlas-stat">
+          <div className="atlas-stat-label">Kullanılan Oy</div>
+          <div className="atlas-stat-value">{data.summary.votesCast}</div>
         </div>
-        <div className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33]">
-          <div className="text-xs text-[#1D5C7A]">Belge / Sertifika</div>
-          <div className="text-xl font-bold">{data.summary.certificateCount}</div>
+        <div className="atlas-stat">
+          <div className="atlas-stat-label">Belge / Sertifika</div>
+          <div className="atlas-stat-value">{data.summary.certificateCount}</div>
         </div>
-      </div>
+      </section>
 
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-[#1F2A33]">Zaman Çizelgesi</h2>
-        <div className="space-y-3 border-l-2 border-[#1D5C7A]/40 pl-4">
+      <section className="card">
+        <h2>Zaman Çizelgesi</h2>
+        <div className="atlas-timeline">
           {data.timeline.map((item, idx) => (
-            <div key={idx} className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33] space-y-1">
-              <div className="flex items-center justify-between text-xs">
-                <span className="font-semibold text-[#B34A22]">{item.category}</span>
-                <span className="text-[#1F2A33]/65">
+            <article key={idx} className="atlas-item">
+              <div className="atlas-item-head">
+                <span className="badge" style={{ color: 'var(--color-accent)' }}>
+                  {item.category}
+                </span>
+                <span className="atlas-meta">
                   {new Date(item.date).toLocaleDateString('tr-TR')}
                 </span>
               </div>
-              <div className="font-medium">{item.title}</div>
-              <div className="text-xs text-[#1F2A33]/75">{item.detail}</div>
-            </div>
+              <div style={{ fontWeight: 700 }}>{item.title}</div>
+              <div style={{ color: 'var(--text-secondary)', fontSize: '0.9rem' }}>
+                {item.detail}
+              </div>
+            </article>
           ))}
         </div>
       </section>
 
       {data.certificates.length > 0 && (
-        <section className="space-y-3">
-          <h2 className="text-lg font-semibold text-[#1F2A33]">Belgelerim</h2>
-          <div className="grid gap-2">
-            {data.certificates.map((c) => (
-              <div
-                key={c.id}
-                className="flex items-center justify-between rounded border p-3 bg-[#F4EFE6] text-sm text-[#1F2A33]"
-              >
-                <div>
-                  <span className="font-medium">{c.role}</span>{' '}
-                  <span className="text-xs px-2 py-0.5 rounded bg-[#6E8B74]/20">{c.status}</span>
+        <section className="card">
+          <h2>Belgelerim (Pasaport Damgası)</h2>
+          <div className="atlas-list">
+            {data.certificates.map((c) => {
+              const revoked = c.status === 'İPTAL';
+              return (
+                <div key={c.id} className={`passport-card ${revoked ? 'is-revoked' : ''}`}>
+                  <div className="passport-stamp">
+                    <svg
+                      className="passport-seal-svg"
+                      viewBox="0 0 80 80"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      aria-hidden="true"
+                    >
+                      <circle cx="40" cy="40" r="34" strokeDasharray="4 3" />
+                      <circle cx="40" cy="40" r="26" />
+                      <polygon
+                        points="40,17 44,33 60,33 47,42 52,58 40,48 28,58 33,42 20,33 36,33"
+                        fill="currentColor"
+                        fillOpacity="0.16"
+                      />
+                      <text
+                        x="40"
+                        y="44"
+                        textAnchor="middle"
+                        fontSize="10"
+                        fontWeight="700"
+                        fill="currentColor"
+                        stroke="none"
+                      >
+                        {revoked ? 'İPTAL' : 'BAÜN'}
+                      </text>
+                    </svg>
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: '1.02rem' }}>{c.role}</div>
+                      <div className="atlas-meta">
+                        <span>Kod: {c.code}</span>
+                        <span>Tarih: {new Date(c.issuedAt).toLocaleDateString('tr-TR')}</span>
+                      </div>
+                      <span
+                        className="badge"
+                        style={{
+                          marginTop: '0.35rem',
+                          color: revoked ? 'var(--color-danger)' : 'var(--color-success)',
+                          borderColor: revoked ? 'var(--color-danger)' : 'var(--color-success)',
+                        }}
+                      >
+                        {revoked ? 'İPTAL EDİLDİ' : 'GEÇERLİ DAMGA'}
+                      </span>
+                    </div>
+                  </div>
+                  <div className="atlas-actions">
+                    <Link to={`/certificates/verify/${c.code}`} className="btn">
+                      Doğrula
+                    </Link>
+                    <a href={`/api/certificates/${c.code}/pdf`} className="btn btn-primary">
+                      PDF İndir
+                    </a>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <code className="text-xs px-2 py-0.5 rounded bg-[#1F2A33]/10">{c.code}</code>
-                  <a
-                    href={`/api/certificates/${c.code}/pdf`}
-                    className="text-xs font-medium text-[#1D5C7A] hover:underline"
-                  >
-                    PDF İndir
-                  </a>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </section>
       )}
-    </div>
+    </main>
   );
 }

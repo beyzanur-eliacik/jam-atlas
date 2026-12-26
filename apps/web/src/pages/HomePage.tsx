@@ -8,140 +8,195 @@ interface HealthStatus {
   database?: string;
 }
 
+interface HomeEventSummary {
+  id: string;
+  slug: string;
+  title: string;
+  year: number;
+  status: string;
+  description: string | null;
+  programmerQuota: number;
+  designerQuota: number;
+  computedStage: string;
+}
+
+const STAGE_LABELS: Record<string, string> = {
+  upcoming: 'Yaklaşıyor',
+  application: 'Başvuru Açık',
+  training: 'Eğitim Kampı',
+  jam: 'Game Jam',
+  results: 'Sonuçlar',
+  completed: 'Arşiv',
+};
+
 export function HomePage() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [checking, setChecking] = useState(true);
+  const [events, setEvents] = useState<HomeEventSummary[]>([]);
 
   useEffect(() => {
     apiRequest<HealthStatus>('/api/health')
       .then((data) => setHealth(data))
-      .catch(() => setHealth({ status: 'offline', db: 'down' }))
-      .finally(() => setChecking(false));
+      .catch(() => setHealth({ status: 'offline', db: 'down' }));
+
+    apiRequest<{ events: HomeEventSummary[] }>('/api/events')
+      .then((res) => setEvents(res.events.slice(0, 2)))
+      .catch(() => setEvents([]));
   }, []);
 
   const apiOk = health?.status === 'ok';
   const dbStatus = health?.db ?? health?.database ?? (apiOk ? 'up' : 'down');
-  const dbOk = dbStatus === 'up' || dbStatus === 'ok';
 
   return (
-    <div style={{ maxWidth: '880px', margin: '40px auto', padding: '0 16px' }}>
-      <div
-        style={{
-          background: 'rgba(15, 23, 32, 0.85)',
-          border: '1px solid rgba(255, 255, 255, 0.1)',
-          borderRadius: '14px',
-          overflow: 'hidden',
-          boxShadow: '0 16px 40px rgba(0, 0, 0, 0.35)',
-        }}
-      >
-        {/* Üst Koordinat ve Canlı Durum Şeridi */}
-        <div
-          style={{
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '12px',
-            padding: '12px 24px',
-            borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
-            fontSize: '12px',
-            fontFamily: 'monospace',
-            color: '#94A3B8',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
-              style={{
-                width: '8px',
-                height: '8px',
-                borderRadius: '50%',
-                background: '#B34A22',
-                display: 'inline-block',
-              }}
-            />
-            <span>JAM ATLAS</span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span>39.6484° N, 27.8826° E</span>
+    <main>
+      <section className="atlas-hero">
+        <div>
+          <div className="atlas-kicker">
+            <span>Balıkesir Üniversitesi</span>
+            <span>·</span>
+            <span>Bilgisayar Mühendisliği</span>
           </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: checking ? '#F59E0B' : apiOk ? '#6E8B74' : '#B34A22',
-                  display: 'inline-block',
-                }}
-              />
-              API: {checking ? '...' : (health?.status ?? 'offline')}
-            </span>
-            <span style={{ opacity: 0.4 }}>·</span>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
-              <span
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '50%',
-                  background: checking ? '#F59E0B' : dbOk ? '#6E8B74' : '#B34A22',
-                  display: 'inline-block',
-                }}
-              />
-              DB: {checking ? '...' : dbStatus}
-            </span>
+          <h1 style={{ fontSize: '2rem', marginBottom: '0.75rem' }}>
+            Oyun Geliştirme Kampı ve Game Jam Atlası
+          </h1>
+          <p className="atlas-lead">
+            Başvurudan eğitim rotasına, takım eşleşmesinden izole HTML5 oyun teslimine ve pasaport
+            damgalı sertifikalara kadar tüm dönemi tek harita masasında yönetin.
+          </p>
+          <div className="atlas-actions">
+            <Link to="/events" className="btn btn-primary">
+              Bölgeleri Keşfet
+            </Link>
+            <Link to="/applications/track" className="btn">
+              Başvuru Takip
+            </Link>
+            <Link to="/certificates/verify" className="btn">
+              Belge Doğrula
+            </Link>
+            <Link to="/login" className="btn">
+              Hesaba Giriş / Kayıt
+            </Link>
           </div>
         </div>
 
-        {/* Ana Karşılama Alanı */}
-        <div
-          style={{
-            padding: '36px 24px',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '24px',
-          }}
-        >
-          <div style={{ maxWidth: '520px' }}>
-            <h1
-              style={{
-                margin: '0 0 10px 0',
-                fontSize: '28px',
-                fontWeight: 700,
-                color: '#F4EFE6',
-                letterSpacing: '-0.02em',
-              }}
+        <aside className="atlas-hero-compass" aria-label="Kamp koordinat özeti">
+          <svg
+            width="92"
+            height="92"
+            viewBox="0 0 100 100"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            aria-hidden="true"
+          >
+            <circle cx="50" cy="50" r="40" strokeDasharray="3 3" />
+            <circle cx="50" cy="50" r="28" />
+            <polygon
+              points="50,12 57,43 88,50 57,57 50,88 43,57 12,50 43,43"
+              opacity="0.22"
+              fill="currentColor"
+            />
+            <polygon points="50,18 54,46 50,50 46,46" fill="#c8521a" stroke="none" />
+            <polygon
+              points="50,82 54,54 50,50 46,54"
+              fill="currentColor"
+              stroke="none"
+              opacity="0.6"
+            />
+          </svg>
+          <div className="mono" style={{ fontSize: '0.78rem', marginTop: '0.5rem' }}>
+            39.6484° N · 27.8826° E
+          </div>
+          <div style={{ fontSize: '0.84rem', color: 'var(--text-secondary)', marginTop: '0.2rem' }}>
+            Harita Masası · Dönem Arşivi
+          </div>
+        </aside>
+      </section>
+
+      <section className="card">
+        <div className="atlas-item-head" style={{ marginBottom: '1rem' }}>
+          <h2 style={{ margin: 0 }}>Kamp Rotası</h2>
+          <span className="badge">4 Aşamalı Süreç</span>
+        </div>
+        <div className="atlas-route-grid">
+          <div className="atlas-route-step">
+            <div className="atlas-step-num">01 · BAŞVURU</div>
+            <strong>Adaylık &amp; Seçim</strong>
+            <p
+              style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}
             >
-              Jam Atlas Harita Masası
-            </h1>
-            <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: '#94A3B8' }}>
-              Başvurudan takım eşleşmesine, oyun tesliminden sertifika ve arşive kadar tüm game jam
-              bölgelerini tek panelden takip et.
+              BAÜN e-postası, PDF transkript doğrulaması ve ağırlıklı kriter değerlendirmesi.
             </p>
           </div>
-
-          <Link
-            to="/events"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '11px 22px',
-              borderRadius: '8px',
-              background: '#B34A22',
-              color: '#F4EFE6',
-              fontSize: '14px',
-              fontWeight: 600,
-              textDecoration: 'none',
-              whiteSpace: 'nowrap',
-            }}
-          >
-            Etkinlikleri Keşfet
-          </Link>
+          <div className="atlas-route-step">
+            <div className="atlas-step-num">02 · ROTA</div>
+            <strong>Eğitim &amp; Yoklama</strong>
+            <p
+              style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}
+            >
+              Oturum materyalleri, süreli QR yoklama takibi ve şeffaf eğitmen hakediş defteri.
+            </p>
+          </div>
+          <div className="atlas-route-step">
+            <div className="atlas-step-num">03 · KEŞİF</div>
+            <strong>Takım &amp; Game Jam</strong>
+            <p
+              style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}
+            >
+              Sert kurallı uyumluluk skoru, fener kalp atışı ve izole HTML5 oyun teslimi.
+            </p>
+          </div>
+          <div className="atlas-route-step">
+            <div className="atlas-step-num">04 · DAMGA</div>
+            <strong>Oylama &amp; Atlas</strong>
+            <p
+              style={{ margin: '0.35rem 0 0', fontSize: '0.88rem', color: 'var(--text-secondary)' }}
+            >
+              Ağırlıklı jüri puanları, QR doğrulamalı PDF sertifika ve kalıcı etkinlik arşivi.
+            </p>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      {events.length > 0 && (
+        <section className="card">
+          <div className="atlas-item-head" style={{ marginBottom: '1rem' }}>
+            <h2 style={{ margin: 0 }}>Güncel Etkinlik Bölgeleri</h2>
+            <Link to="/events">Tümünü gör</Link>
+          </div>
+          <div className="grid-2">
+            {events.map((evt) => (
+              <article key={evt.id} className="atlas-item">
+                <div className="atlas-item-head">
+                  <span className="badge">{evt.year}</span>
+                  <span className="badge">
+                    {STAGE_LABELS[evt.computedStage] ?? evt.computedStage}
+                  </span>
+                </div>
+                <h3 style={{ marginBottom: '0.35rem' }}>{evt.title}</h3>
+                <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 0 }}>
+                  {evt.description ?? 'Etkinlik detaylarını inceleyin.'}
+                </p>
+                <div className="atlas-actions">
+                  <Link className="btn btn-primary" to={`/events/${evt.slug}`}>
+                    Bölgeyi İncele
+                  </Link>
+                  <Link className="btn" to={`/events/${evt.slug}/apply`}>
+                    Başvur
+                  </Link>
+                </div>
+              </article>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <footer className="atlas-footer-status">
+        <span>Jam Atlas · Balıkesir Üniversitesi Bilgisayar Mühendisliği</span>
+        <span className="mono">
+          Servis: {health ? (apiOk ? 'Çevrimiçi' : 'Çevrimdışı') : '...'} · Veritabanı:{' '}
+          {health ? dbStatus : '...'}
+        </span>
+      </footer>
+    </main>
   );
 }

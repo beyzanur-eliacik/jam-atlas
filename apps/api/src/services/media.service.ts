@@ -63,7 +63,7 @@ export const mediaService = {
       throw new NotFoundError('Sertifika bulunamadı.');
     }
     const env = getEnv();
-    const verifyUrl = `${env.APP_ORIGIN.replace(/\/+$/, '')}/api/certificates/verify/${cert.code}`;
+    const verifyUrl = `${env.APP_ORIGIN.replace(/\/+$/, '')}/certificates/verify/${cert.code}`;
     const recipient = cert.user.fullName || cert.user.email;
     const statusText = cert.revokedAt ? 'IPTAL EDILDI (GECERSIZ)' : 'GECERLI / DOGRULANMIS';
     return buildSimplePdf(`Jam Atlas Katilim Belgesi - ${cert.event.title}`, [

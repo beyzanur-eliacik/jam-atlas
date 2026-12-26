@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface CreativeInputItem {
@@ -26,42 +27,45 @@ export function CreativeInputPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Keşif Öncesi Yaratıcı Girdiler</h1>
+    <main className="card">
+      <span className="badge">Keşif Öncesi</span>
+      <h1 style={{ marginTop: '0.5rem' }}>Yaratıcı Girdiler</h1>
       {items.length === 0 ? (
-        <p className="text-gray-500">Henüz yaratıcı girdi eklenmemiş.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Henüz yaratıcı girdi eklenmemiş.</p>
       ) : (
-        <div className="grid gap-4">
+        <div className="atlas-list">
           {items.map((item) => (
-            <div
-              key={item.id}
-              className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-2"
-            >
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{item.ideaTitle}</h2>
-                <span className="text-xs px-2 py-1 rounded bg-[#1D5C7A]/10 text-[#1D5C7A]">
-                  {item.preferredRole}
-                </span>
+            <article key={item.id} className="atlas-item">
+              <div className="atlas-item-head">
+                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{item.ideaTitle}</h2>
+                <span className="badge">{item.preferredRole}</span>
               </div>
-              <p className="text-sm text-gray-700">{item.pitch}</p>
-              <div className="flex flex-wrap gap-2">
+              <p style={{ margin: '0.35rem 0', color: 'var(--text-secondary)' }}>{item.pitch}</p>
+              <div className="atlas-actions">
                 {item.skills.map((skill) => (
-                  <span key={skill} className="text-xs px-2 py-0.5 rounded bg-gray-100">
+                  <span key={skill} className="badge">
                     {skill}
                   </span>
                 ))}
               </div>
               {item.user?.email && (
-                <div className="text-xs text-gray-500">Katılımcı: {item.user.email}</div>
+                <div className="atlas-meta" style={{ marginTop: '0.5rem' }}>
+                  Katılımcı: {item.user.email}
+                </div>
               )}
-            </div>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

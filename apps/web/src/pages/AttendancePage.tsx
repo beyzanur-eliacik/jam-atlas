@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface AttendanceSummary {
@@ -23,27 +24,38 @@ export function AttendancePage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Yoklama durumu yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yoklama durumu yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Yoklama ve Devam Durumum</h1>
+    <main className="card">
+      <span className="badge">Rota Devam Durumu</span>
+      <h1 style={{ marginTop: '0.5rem' }}>Yoklama ve Devam Durumum</h1>
       {summary ? (
-        <div className="rounded-lg border p-5 bg-white shadow-sm space-y-2 max-w-md">
-          <div className="text-3xl font-bold">%{summary.ratePercent}</div>
-          <p className="text-sm text-gray-600">
+        <div className="atlas-stat" style={{ maxWidth: '380px' }}>
+          <div className="atlas-stat-label">Katılım Oranı</div>
+          <div className="atlas-stat-value">%{summary.ratePercent}</div>
+          <p style={{ color: 'var(--text-secondary)', margin: '0.5rem 0' }}>
             Katılım: {summary.attendedCount} / {summary.totalRequiredSessions} zorunlu oturum
           </p>
           <span
-            className={`inline-block text-xs px-2 py-1 rounded ${summary.meetsThreshold ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+            className="badge"
+            style={{
+              color: summary.meetsThreshold ? 'var(--color-success)' : 'var(--color-danger)',
+              borderColor: summary.meetsThreshold ? 'var(--color-success)' : 'var(--color-danger)',
+            }}
           >
             {summary.meetsThreshold ? 'Devam eşiği sağlandı' : 'Devam eşiğinin altında'}
           </span>
         </div>
       ) : (
-        <p className="text-gray-500">Yoklama kaydı bulunamadı.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Yoklama kaydı bulunamadı.</p>
       )}
-    </div>
+    </main>
   );
 }

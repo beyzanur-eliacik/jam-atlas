@@ -34,8 +34,14 @@ export function GamePlayerPage() {
       .finally(() => setLoading(false));
   }, [submissionId]);
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
-  if (error || !game) return <div className="p-6 text-red-600">{error ?? 'Oyun bulunamadı.'}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yükleniyor...
+      </div>
+    );
+  if (error || !game)
+    return <div className="banner banner-error">{error ?? 'Oyun bulunamadı.'}</div>;
 
   const webBuild = game.builds.find((b) => b.platform === 'WEB' && b.isPlayable);
   const rawFlags = webBuild?.sandboxFlags ?? 'allow-scripts allow-pointer-lock';
@@ -53,35 +59,32 @@ export function GamePlayerPage() {
   })();
 
   return (
-    <div className="p-6 space-y-4">
-      <div className="flex items-center justify-between">
+    <main className="card">
+      <div className="atlas-item-head" style={{ marginBottom: '1rem' }}>
         <div>
-          <h1 className="text-2xl font-bold text-[#1F2A33]">{game.title}</h1>
+          <span className="badge">İzole HTML5 Oynatıcı</span>
+          <h1 style={{ marginTop: '0.5rem', marginBottom: '0.25rem' }}>{game.title}</h1>
           {game.team?.name && (
-            <p className="text-sm text-[#1D5C7A]">Keşif Ekibi: {game.team.name}</p>
+            <p className="atlas-meta" style={{ margin: 0 }}>
+              Keşif Ekibi: {game.team.name}
+            </p>
           )}
         </div>
       </div>
       {webBuild && !isSameOriginAsApp ? (
-        <div className="rounded-lg border overflow-hidden bg-black">
-          <iframe
-            title={game.title}
-            src={webBuild.entryUrl}
-            sandbox={sandbox}
-            className="w-full h-[600px] border-0"
-            allow="fullscreen"
-          />
+        <div className="atlas-iframe-frame">
+          <iframe title={game.title} src={webBuild.entryUrl} sandbox={sandbox} allow="fullscreen" />
         </div>
       ) : webBuild ? (
-        <div className="p-4 rounded bg-red-50 text-red-700">
+        <div className="banner banner-error">
           Güvenlik politikası gereği ana uygulama origin&apos;i üzerinden HTML5 oyun çalıştırılamaz.
         </div>
       ) : (
-        <div className="p-4 rounded bg-[#F4EFE6] text-[#1F2A33]">
-          Bu oyun için oynanabilir WEB derlemesi bulunmuyor.
-        </div>
+        <div className="banner banner-info">Bu oyun için oynanabilir WEB derlemesi bulunmuyor.</div>
       )}
-      <p className="text-sm text-[#1F2A33]/80">{game.description ?? game.summary}</p>
-    </div>
+      <p style={{ color: 'var(--text-secondary)', marginTop: '1rem', marginBottom: 0 }}>
+        {game.description ?? game.summary}
+      </p>
+    </main>
   );
 }

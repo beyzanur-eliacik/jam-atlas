@@ -44,6 +44,21 @@ interface AnnouncementItem {
   createdAt: string;
 }
 
+const ROUTE_STAGES = [
+  { key: 'application', code: '01', label: 'Başvuru' },
+  { key: 'training', code: '02', label: 'Eğitim Kampı' },
+  { key: 'jam', code: '03', label: 'Game Jam' },
+  { key: 'results', code: '04', label: 'Sonuçlar & Arşiv' },
+] as const;
+
+function getStageIndex(stage: string): number {
+  if (stage === 'application') return 0;
+  if (stage === 'training') return 1;
+  if (stage === 'jam') return 2;
+  if (stage === 'results' || stage === 'completed') return 3;
+  return -1;
+}
+
 function formatRemaining(targetIso: string): string {
   const diff = Math.max(0, new Date(targetIso).getTime() - Date.now());
   const days = Math.floor(diff / 86_400_000);
@@ -146,7 +161,8 @@ export function EventPublicPage() {
               </div>
               <h1 style={{ marginBottom: '0.25rem' }}>{event.title}</h1>
               <div
-                style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}
+                className="atlas-actions"
+                style={{ marginTop: '0.65rem', marginBottom: '0.5rem' }}
               >
                 <Link className="btn btn-primary" to={`/events/${event.slug}/apply`}>
                   Başvur
@@ -155,40 +171,57 @@ export function EventPublicPage() {
                   Başvuru Takip
                 </Link>
                 {user && (
-                  <>
-                    <Link className="btn" to={`/events/${event.id}/journey`}>
-                      Yolculuğum
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/training`}>
-                      Eğitim Rotası
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/attendance`}>
-                      Yoklama
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/creative-inputs`}>
-                      Yaratıcı Girdi
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/teams`}>
-                      Keşif Ekipleri
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/submissions`}>
-                      Oyun Teslimleri
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/voting`}>
-                      Oylama &amp; Sonuçlar
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/showcase`}>
-                      Vitrin &amp; Sponsorlar
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/archive`}>
-                      Arşiv &amp; Rapor
-                    </Link>
-                    <Link className="btn" to={`/events/${event.id}/payouts`}>
-                      Hakedişler
-                    </Link>
-                  </>
+                  <Link className="btn" to={`/events/${event.id}/journey`}>
+                    Kişisel Yolculuğum
+                  </Link>
                 )}
               </div>
+              {user && (
+                <div className="atlas-module-grid" style={{ marginBottom: '0.85rem' }}>
+                  <div className="atlas-module-group">
+                    <h3>Eğitim &amp; Yoklama</h3>
+                    <div className="atlas-actions">
+                      <Link className="btn" to={`/events/${event.id}/training`}>
+                        Eğitim Rotası
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/attendance`}>
+                        Yoklama
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/payouts`}>
+                        Hakedişler
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="atlas-module-group">
+                    <h3>Keşif &amp; Teslim</h3>
+                    <div className="atlas-actions">
+                      <Link className="btn" to={`/events/${event.id}/creative-inputs`}>
+                        Yaratıcı Girdi
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/teams`}>
+                        Keşif Ekipleri
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/submissions`}>
+                        Oyun Teslimleri
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="atlas-module-group">
+                    <h3>Oylama &amp; Arşiv</h3>
+                    <div className="atlas-actions">
+                      <Link className="btn" to={`/events/${event.id}/voting`}>
+                        Oylama &amp; Sonuçlar
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/showcase`}>
+                        Vitrin &amp; Sponsorlar
+                      </Link>
+                      <Link className="btn" to={`/events/${event.id}/archive`}>
+                        Arşiv &amp; Rapor
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              )}
               <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
                 {event.location ?? 'Konum açıklanacak'} •{' '}
                 {event.contactEmail ?? 'İletişim eklenmedi'}
@@ -197,6 +230,25 @@ export function EventPublicPage() {
           </div>
 
           <p style={{ marginTop: '1rem' }}>{event.description}</p>
+
+          <div className="atlas-stepper" aria-label="Etkinlik aşama rotası">
+            {ROUTE_STAGES.map((st, idx) => {
+              const currentIdx = getStageIndex(event.computedStage);
+              const isDone = currentIdx > idx;
+              const isActive = currentIdx === idx;
+              return (
+                <div
+                  key={st.key}
+                  className={`atlas-step-node ${isActive ? 'is-active' : isDone ? 'is-done' : ''}`}
+                >
+                  <div className="atlas-step-code">
+                    {st.code} · {isActive ? 'AKTİF' : isDone ? 'TAMAMLANDI' : 'BEKLİYOR'}
+                  </div>
+                  <div className="atlas-step-label">{st.label}</div>
+                </div>
+              );
+            })}
+          </div>
 
           {event.countdown && (
             <div className="banner banner-info">

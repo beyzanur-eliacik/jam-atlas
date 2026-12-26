@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface TrainingSession {
@@ -28,35 +29,47 @@ export function TrainingSessionsPage() {
       .finally(() => setLoading(false));
   }, [eventId]);
 
-  if (loading) return <div className="p-6">Eğitim oturumları yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Eğitim oturumları yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Eğitim Kampı Oturumları</h1>
+    <main className="card">
+      <span className="badge">Eğitim Rotası</span>
+      <h1 style={{ marginTop: '0.5rem' }}>Eğitim Kampı Oturumları</h1>
       {sessions.length === 0 ? (
-        <p className="text-gray-500">Henüz planlanmış eğitim oturumu bulunmuyor.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>
+          Henüz planlanmış eğitim oturumu bulunmuyor.
+        </p>
       ) : (
-        <div className="grid gap-4">
+        <div className="atlas-list">
           {sessions.map((s) => (
-            <div key={s.id} className="rounded-lg border p-4 shadow-sm bg-white">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-semibold">{s.title}</h2>
-                <span className="text-xs px-2 py-1 rounded bg-gray-100">
+            <article key={s.id} className="atlas-item">
+              <div className="atlas-item-head">
+                <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{s.title}</h2>
+                <span className="badge">
                   {s.isAttendanceRequired ? 'Yoklama Zorunlu' : 'İsteğe Bağlı'}
                 </span>
               </div>
-              {s.description && <p className="text-sm text-gray-600 mt-1">{s.description}</p>}
-              <div className="text-xs text-gray-500 mt-2 flex flex-wrap gap-4">
+              {s.description && (
+                <p style={{ margin: '0.35rem 0', color: 'var(--text-secondary)' }}>
+                  {s.description}
+                </p>
+              )}
+              <div className="atlas-meta">
                 <span>Başlangıç: {new Date(s.startsAt).toLocaleString('tr-TR')}</span>
                 <span>Planlanan: {s.plannedMinutes} dk</span>
                 {s.actualMinutes != null && <span>Gerçekleşen: {s.actualMinutes} dk</span>}
                 {s.location && <span>Konum: {s.location}</span>}
               </div>
-            </div>
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }

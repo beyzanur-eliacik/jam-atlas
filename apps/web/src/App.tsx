@@ -7,6 +7,7 @@ import { AdminRolesPage } from './pages/AdminRolesPage';
 import { ApplicationDecisionPage } from './pages/ApplicationDecisionPage';
 import { ApplicationTrackPage } from './pages/ApplicationTrackPage';
 import { AttendancePage } from './pages/AttendancePage';
+import { CertificateVerifyPage } from './pages/CertificateVerifyPage';
 import { CreativeInputPage } from './pages/CreativeInputPage';
 import { HeartbeatsPage } from './pages/HeartbeatsPage';
 import { TeamsPage } from './pages/TeamsPage';
@@ -44,6 +45,8 @@ export function App() {
             <Route path="/events/:slug" element={<EventPublicPage />} />
             <Route path="/events/:slug/apply" element={<EventApplyPage />} />
             <Route path="/applications/track" element={<ApplicationTrackPage />} />
+            <Route path="/certificates/verify" element={<CertificateVerifyPage />} />
+            <Route path="/certificates/verify/:code" element={<CertificateVerifyPage />} />
             <Route path="/tipografi-test" element={<TypographyTestPage />} />
             <Route path="/login" element={<LoginPage />} />
             <Route path="/register" element={<RegisterPage />} />

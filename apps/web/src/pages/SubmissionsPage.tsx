@@ -83,108 +83,132 @@ export function SubmissionsPage() {
     }
   };
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yükleniyor...
+      </div>
+    );
 
   return (
-    <div className="p-6 space-y-6">
-      <h1 className="text-2xl font-bold text-[#1F2A33]">Oyun Teslimleri ve Yayın</h1>
-      {error && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</div>}
+    <main>
+      <section className="card">
+        <span className="badge">Game Jam Teslimleri</span>
+        <h1 style={{ marginTop: '0.5rem' }}>Oyun Teslimleri ve Yayın</h1>
+        {error && (
+          <div className="banner banner-error" role="alert">
+            {error}
+          </div>
+        )}
 
-      <form
-        onSubmit={(e) => void handleCreateSubmission(e)}
-        className="rounded-lg border p-4 bg-[#F4EFE6] space-y-3"
-      >
-        <h2 className="text-base font-semibold text-[#1F2A33]">Yeni Oyun Teslimi Ekle</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <input
-            required
-            placeholder="Takım UUID"
-            value={teamId}
-            onChange={(e) => setTeamId(e.target.value)}
-            className="rounded border px-3 py-1.5 text-sm bg-white"
-          />
-          <input
-            required
-            placeholder="Oyun Başlığı"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="rounded border px-3 py-1.5 text-sm bg-white"
-          />
-          <input
-            required
-            placeholder="Slug (ör. uzay-atlasi)"
-            value={slug}
-            onChange={(e) => setSlug(e.target.value)}
-            className="rounded border px-3 py-1.5 text-sm bg-white"
-          />
-          <input
-            required
-            placeholder="Kısa Özet"
-            value={summary}
-            onChange={(e) => setSummary(e.target.value)}
-            className="rounded border px-3 py-1.5 text-sm bg-white"
-          />
-        </div>
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded bg-[#1D5C7A] px-4 py-1.5 text-sm font-medium text-white hover:opacity-90 disabled:opacity-50"
-        >
-          {submitting ? 'Ekleniyor...' : 'Oyunu Kaydet'}
-        </button>
-      </form>
+        <form className="form-stack" onSubmit={(e) => void handleCreateSubmission(e)}>
+          <h2 style={{ fontSize: '1.15rem', marginBottom: 0 }}>Yeni Oyun Teslimi Ekle</h2>
+          <div className="grid-2">
+            <div className="field">
+              <label htmlFor="sub-team-id">Takım UUID</label>
+              <input
+                id="sub-team-id"
+                required
+                className="input"
+                placeholder="Takım UUID"
+                value={teamId}
+                onChange={(e) => setTeamId(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="sub-title">Oyun Başlığı</label>
+              <input
+                id="sub-title"
+                required
+                className="input"
+                placeholder="Oyun Başlığı"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="sub-slug">Slug</label>
+              <input
+                id="sub-slug"
+                required
+                className="input"
+                placeholder="ör. uzay-atlasi"
+                value={slug}
+                onChange={(e) => setSlug(e.target.value)}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor="sub-summary">Kısa Özet</label>
+              <input
+                id="sub-summary"
+                required
+                className="input"
+                placeholder="Kısa Özet"
+                value={summary}
+                onChange={(e) => setSummary(e.target.value)}
+              />
+            </div>
+          </div>
+          <div>
+            <button type="submit" disabled={submitting} className="btn btn-primary">
+              {submitting ? 'Ekleniyor...' : 'Oyunu Kaydet'}
+            </button>
+          </div>
+        </form>
+      </section>
 
-      {items.length === 0 ? (
-        <p className="text-gray-600">Bu bölgede henüz oyun teslimi bulunmuyor.</p>
-      ) : (
-        <div className="grid gap-4">
-          {items.map((item) => {
-            const hasWebBuild = item.builds.some((b) => b.platform === 'WEB' && b.isPlayable);
-            return (
-              <div
-                key={item.id}
-                className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <h2 className="text-lg font-semibold">{item.title}</h2>
-                  <span className="text-xs px-2 py-1 rounded bg-[#6E8B74]/20 text-[#1F2A33]">
-                    {item.status}
-                  </span>
-                </div>
-                <p className="text-sm text-[#1F2A33]/80">{item.summary}</p>
-                {item.team?.name && (
-                  <div className="text-xs text-[#1D5C7A]">Keşif Ekibi: {item.team.name}</div>
-                )}
-                {hasWebBuild && (
-                  <Link
-                    to={`/submissions/${item.id}/play`}
-                    className="inline-block text-sm font-medium text-[#B34A22] hover:underline"
-                  >
-                    İzole Oynatıcıda Aç
-                  </Link>
-                )}
-                <div className="flex gap-2 pt-2 border-t border-[#1F2A33]/10">
-                  <input
-                    placeholder="WEB Build URL (https://...)"
-                    value={buildUrls[item.id] ?? ''}
-                    onChange={(e) =>
-                      setBuildUrls((prev) => ({ ...prev, [item.id]: e.target.value }))
-                    }
-                    className="flex-1 rounded border px-3 py-1 text-xs bg-white"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => void handleAddBuild(item.id)}
-                    className="rounded bg-[#B34A22] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
-                  >
-                    Build Ekle
-                  </button>
-                </div>
-              </div>
-            );
-          })}
-        </div>
-      )}
-    </div>
+      <section className="card">
+        {items.length === 0 ? (
+          <p style={{ color: 'var(--text-secondary)' }}>
+            Bu bölgede henüz oyun teslimi bulunmuyor.
+          </p>
+        ) : (
+          <div className="atlas-list">
+            {items.map((item) => {
+              const hasWebBuild = item.builds.some((b) => b.platform === 'WEB' && b.isPlayable);
+              return (
+                <article key={item.id} className="atlas-item">
+                  <div className="atlas-item-head">
+                    <h2 style={{ margin: 0, fontSize: '1.15rem' }}>{item.title}</h2>
+                    <span className="badge">{item.status}</span>
+                  </div>
+                  <p style={{ margin: '0.35rem 0', color: 'var(--text-secondary)' }}>
+                    {item.summary}
+                  </p>
+                  {item.team?.name && (
+                    <div className="atlas-meta" style={{ marginBottom: '0.5rem' }}>
+                      Keşif Ekibi: {item.team.name}
+                    </div>
+                  )}
+                  {hasWebBuild && (
+                    <Link to={`/submissions/${item.id}/play`} className="btn btn-primary">
+                      İzole Oynatıcıda Aç
+                    </Link>
+                  )}
+                  <div className="atlas-inline-form">
+                    <input
+                      placeholder="WEB Build URL (https://...)"
+                      value={buildUrls[item.id] ?? ''}
+                      onChange={(e) =>
+                        setBuildUrls((prev) => ({ ...prev, [item.id]: e.target.value }))
+                      }
+                      className="input"
+                      style={{ flex: 1, minWidth: '220px' }}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => void handleAddBuild(item.id)}
+                      className="btn"
+                    >
+                      Build Ekle
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        )}
+      </section>
+    </main>
   );
 }

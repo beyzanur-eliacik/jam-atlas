@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
+import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
 interface HeartbeatItem {
@@ -25,38 +26,54 @@ export function HeartbeatsPage() {
       .finally(() => setLoading(false));
   }, [teamId]);
 
-  if (loading) return <div className="p-6">Yükleniyor...</div>;
-  if (error) return <div className="p-6 text-red-600">{error}</div>;
+  if (loading)
+    return (
+      <div className="card" role="status">
+        Yükleniyor...
+      </div>
+    );
+  if (error) return <StatusBanner kind="error" message={error} />;
 
   return (
-    <div className="p-6 space-y-4">
-      <h1 className="text-2xl font-bold">Keşif Ekibi Feneri (Kalp Atışı)</h1>
+    <main className="card">
+      <span className="badge">Jam Kalp Atışı</span>
+      <h1 style={{ marginTop: '0.5rem' }}>Keşif Ekibi Feneri</h1>
       {items.length === 0 ? (
-        <p className="text-gray-500">Henüz kalp atışı kaydı bulunmuyor.</p>
+        <p style={{ color: 'var(--text-secondary)' }}>Henüz kalp atışı kaydı bulunmuyor.</p>
       ) : (
-        <div className="grid gap-3">
+        <div className="atlas-list">
           {items.map((h) => (
-            <div
-              key={h.id}
-              className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-1"
-            >
-              <div className="flex items-center justify-between">
-                <span className="text-xs px-2 py-0.5 rounded bg-[#6E8B74]/20 text-[#1F2A33] font-medium">
+            <article key={h.id} className="atlas-item">
+              <div className="atlas-item-head">
+                <span className={`beacon-badge mood-${h.mood}`}>
+                  <svg
+                    width="15"
+                    height="15"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M9 21h6M10 21l1-11h2l1 11M9 10h6M12 3v3M5 7l2 1.5M19 7l-2 1.5" />
+                  </svg>
                   {h.mood}
                 </span>
-                <span className="text-xs text-gray-500">
-                  {new Date(h.createdAt).toLocaleString('tr-TR')}
-                </span>
+                <span className="atlas-meta">{new Date(h.createdAt).toLocaleString('tr-TR')}</span>
               </div>
-              <p className="text-sm text-gray-800">{h.summary}</p>
-              {h.blockers && <p className="text-xs text-red-600">Engel: {h.blockers}</p>}
-              {h.author?.email && (
-                <div className="text-xs text-gray-500">Gönderen: {h.author.email}</div>
+              <p style={{ margin: '0.35rem 0' }}>{h.summary}</p>
+              {h.blockers && (
+                <p
+                  style={{ margin: '0.25rem 0', fontSize: '0.88rem', color: 'var(--color-danger)' }}
+                >
+                  Engel: {h.blockers}
+                </p>
               )}
-            </div>
+              {h.author?.email && <div className="atlas-meta">Gönderen: {h.author.email}</div>}
+            </article>
           ))}
         </div>
       )}
-    </div>
+    </main>
   );
 }
