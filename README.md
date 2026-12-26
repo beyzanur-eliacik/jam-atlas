@@ -2,6 +2,8 @@
 
 Balıkesir Üniversitesi Bilgisayar Mühendisliği **İleri İnternet Programlama** dönem projesi.
 
+- **Canlı Demo (HTTPS):** https://jam-atlas.vercel.app _(Render ücretsiz katmanı 15 dakika hareketsizlikte uyuduğu için ilk API isteğinde ~45 sn uyanma süresi olabilir.)_
+
 ## Mimari Özeti
 
 - **Monorepo (`pnpm workspaces`):**
