@@ -55,7 +55,10 @@ export function EventApplicationsAdminPage() {
     if (!eventId) return;
     const [appsRes, cfgRes] = await Promise.all([
       apiRequest<{
-        quotas: { programmer: { limit: number; occupied: number }; designer: { limit: number; occupied: number } };
+        quotas: {
+          programmer: { limit: number; occupied: number };
+          designer: { limit: number; occupied: number };
+        };
         applications: ApplicationRow[];
       }>(`/api/applications/manage/${eventId}`),
       apiRequest<{ criteria: CriterionRow[] }>(`/api/applications/manage/${eventId}/config`),
@@ -139,8 +142,14 @@ export function EventApplicationsAdminPage() {
         <h1 style={{ marginTop: 8 }}>Aday Değerlendirme ve Seçim</h1>
         {quotas && (
           <p>
-            Programcı Kontenjanı: <strong>{quotas.programmer.occupied}/{quotas.programmer.limit}</strong> |{' '}
-            Tasarımcı Kontenjanı: <strong>{quotas.designer.occupied}/{quotas.designer.limit}</strong>
+            Programcı Kontenjanı:{' '}
+            <strong>
+              {quotas.programmer.occupied}/{quotas.programmer.limit}
+            </strong>{' '}
+            | Tasarımcı Kontenjanı:{' '}
+            <strong>
+              {quotas.designer.occupied}/{quotas.designer.limit}
+            </strong>
           </p>
         )}
         {error && <StatusBanner kind="error" message={error} />}
@@ -182,22 +191,42 @@ export function EventApplicationsAdminPage() {
                     Puanla
                   </button>
                   {row.hasTranscript && (
-                    <button className="btn" type="button" onClick={() => void openTranscript(row.id)}>
+                    <button
+                      className="btn"
+                      type="button"
+                      onClick={() => void openTranscript(row.id)}
+                    >
                       Transkript PDF
                     </button>
                   )}
                   {row.githubUsername && (
-                    <button className="btn" type="button" onClick={() => void refreshGithub(row.id)}>
+                    <button
+                      className="btn"
+                      type="button"
+                      onClick={() => void refreshGithub(row.id)}
+                    >
                       GitHub Yenile
                     </button>
                   )}
-                  <button className="btn btn-primary" type="button" onClick={() => void decide(row.id, 'accept')}>
+                  <button
+                    className="btn btn-primary"
+                    type="button"
+                    onClick={() => void decide(row.id, 'accept')}
+                  >
                     Kabul Et
                   </button>
-                  <button className="btn" type="button" onClick={() => void decide(row.id, 'waitlist')}>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => void decide(row.id, 'waitlist')}
+                  >
                     Yedeğe Al
                   </button>
-                  <button className="btn" type="button" onClick={() => void decide(row.id, 'reject')}>
+                  <button
+                    className="btn"
+                    type="button"
+                    onClick={() => void decide(row.id, 'reject')}
+                  >
                     Reddet
                   </button>
                 </td>

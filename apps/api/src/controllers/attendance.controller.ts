@@ -1,11 +1,20 @@
-﻿import type { Request, Response, NextFunction } from 'express';
+﻿import type {
+  CreateAttendanceQrInput,
+  ManualAttendanceInput,
+  QrCheckinInput,
+} from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
 import { attendanceService } from '../services/attendance.service.js';
 
 export const attendanceController = {
   issueQr: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const actorId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await attendanceService.issueQr(String(req.params.sessionId), actorId, req.body.ttlSeconds ?? 180);
+      const body = req.body as CreateAttendanceQrInput;
+      const data = await attendanceService.issueQr(
+        req.actor,
+        String(req.params.sessionId),
+        body.ttlSeconds ?? 180,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -14,8 +23,12 @@ export const attendanceController = {
 
   checkInByQr: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await attendanceService.checkInByQr(String(req.params.sessionId), userId, req.body.token);
+      const body = req.body as QrCheckinInput;
+      const data = await attendanceService.checkInByQr(
+        req.actor,
+        String(req.params.sessionId),
+        body.token,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -24,8 +37,12 @@ export const attendanceController = {
 
   recordManual: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const actorId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await attendanceService.recordManual(String(req.params.sessionId), actorId, req.body);
+      const body = req.body as ManualAttendanceInput;
+      const data = await attendanceService.recordManual(
+        req.actor,
+        String(req.params.sessionId),
+        body,
+      );
       res.json(data);
     } catch (err) {
       next(err);
@@ -34,7 +51,10 @@ export const attendanceController = {
 
   listSessionAttendance: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await attendanceService.listSessionAttendance(String(req.params.sessionId));
+      const data = await attendanceService.listSessionAttendance(
+        req.actor,
+        String(req.params.sessionId),
+      );
       res.json(data);
     } catch (err) {
       next(err);
@@ -43,8 +63,7 @@ export const attendanceController = {
 
   getUserSummary: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await attendanceService.getUserSummary(String(req.params.eventId), userId);
+      const data = await attendanceService.getUserSummary(req.actor, String(req.params.eventId));
       res.json(data);
     } catch (err) {
       next(err);

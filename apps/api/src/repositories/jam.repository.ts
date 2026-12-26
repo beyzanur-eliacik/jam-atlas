@@ -181,4 +181,35 @@ export const jamRepository = {
       take: 50,
     });
   },
+
+  removeTeamMember(teamId: string, userId: string) {
+    return getPrisma().teamMember.deleteMany({
+      where: { teamId, userId },
+    });
+  },
+
+  async createFormedTeam(
+    eventId: string,
+    teamInput: { name: string; slug: string; maxMembers: number },
+    memberUserIds: string[],
+  ) {
+    const [leaderId, ...restIds] = memberUserIds;
+    if (!leaderId) return null;
+    return getPrisma().team.create({
+      data: {
+        eventId,
+        name: teamInput.name,
+        slug: teamInput.slug,
+        maxMembers: teamInput.maxMembers,
+        status: 'FORMING',
+        members: {
+          create: [
+            { userId: leaderId, role: 'LEADER' },
+            ...restIds.map((uid) => ({ userId: uid, role: 'MEMBER' as const })),
+          ],
+        },
+      },
+      include: { members: { include: { user: { select: { id: true, email: true } } } } },
+    });
+  },
 };

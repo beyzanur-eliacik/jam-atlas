@@ -206,12 +206,18 @@ export async function decideApplication(
       const now = new Date();
 
       if (input.action === 'accept') {
-        if (app.status === 'accepted' || app.status === 'confirmed' || app.status === 'waitlist_invited') {
+        if (
+          app.status === 'accepted' ||
+          app.status === 'confirmed' ||
+          app.status === 'waitlist_invited'
+        ) {
           throw new ConflictError('Bu başvuru zaten kabul veya davet edilmiş.');
         }
 
         const quotaLimit =
-          app.roleTrack === 'programmer' ? lockedEvent.programmer_quota : lockedEvent.designer_quota;
+          app.roleTrack === 'programmer'
+            ? lockedEvent.programmer_quota
+            : lockedEvent.designer_quota;
         const occupied = await appRepo.countOccupiedSlots(app.eventId, app.roleTrack, tx);
         if (occupied >= quotaLimit) {
           throw new ConflictError(
@@ -277,11 +283,7 @@ export async function decideApplication(
         const rank =
           input.waitlistRank ?? (await appRepo.getNextWaitlistRank(app.eventId, app.roleTrack, tx));
 
-        await appRepo.updateApplication(
-          app.id,
-          { status: 'waitlisted', waitlistRank: rank },
-          tx,
-        );
+        await appRepo.updateApplication(app.id, { status: 'waitlisted', waitlistRank: rank }, tx);
 
         await recordAudit(
           {
@@ -311,11 +313,7 @@ export async function decideApplication(
         throw new ConflictError('Katılımı onaylanmış başvuru reddedilemez.');
       }
 
-      await appRepo.updateApplication(
-        app.id,
-        { status: 'rejected', waitlistRank: null },
-        tx,
-      );
+      await appRepo.updateApplication(app.id, { status: 'rejected', waitlistRank: null }, tx);
 
       const template = await templateRepo.resolveTemplate(app.eventId, 'application_rejected', tx);
       const vars = { fullName: app.fullName, eventTitle: lockedEvent.title };

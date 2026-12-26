@@ -8,10 +8,7 @@ export async function findGithubCache(username: string, db: DbClient = getPrisma
   });
 }
 
-export async function findGithubCachesByUsernames(
-  usernames: string[],
-  db: DbClient = getPrisma(),
-) {
+export async function findGithubCachesByUsernames(usernames: string[], db: DbClient = getPrisma()) {
   const unique = Array.from(new Set(usernames.map((u) => u.trim().toLowerCase()).filter(Boolean)));
   if (unique.length === 0) return [];
   return db.githubProfileCache.findMany({

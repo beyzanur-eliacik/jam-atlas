@@ -872,6 +872,9 @@ model JamConfig {
   enableNewAcquaintance Boolean  @default(true)
   activeThresholdHours  Int      @default(12)
   slowThresholdHours    Int      @default(36)
+  jamThemeTitle         String?
+  jamThemeDescription   String?
+  jamThemeRevealAt      DateTime?
   updatedAt             DateTime @updatedAt
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)

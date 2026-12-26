@@ -98,8 +98,12 @@ function enforceDynamicFieldRules(
     studentNumber: checkText(input.studentNumber, rules.studentNumber, 'Öğrenci numarası'),
     department: checkText(input.department, rules.department, 'Bölüm'),
     studyYear,
-    githubUsername: checkText(input.githubUsername, rules.githubUsername, 'GitHub kullanıcı adı')
-      ?.toLowerCase() ?? null,
+    githubUsername:
+      checkText(
+        input.githubUsername,
+        rules.githubUsername,
+        'GitHub kullanıcı adı',
+      )?.toLowerCase() ?? null,
     motivation: checkText(input.motivation, rules.motivation, 'Motivasyon'),
     experienceSummary: checkText(input.experienceSummary, rules.experienceSummary, 'Deneyim özeti'),
   };
@@ -112,7 +116,11 @@ export async function getPublicApplicationFormConfig(slug: string) {
   }
 
   const settings = await configRepo.getSelectionSettings(evt.id);
-  const windowState = isApplicationWindowOpen(evt.applicationStartsAt, evt.applicationEndsAt, new Date());
+  const windowState = isApplicationWindowOpen(
+    evt.applicationStartsAt,
+    evt.applicationEndsAt,
+    new Date(),
+  );
 
   return {
     event: {
@@ -132,7 +140,8 @@ export async function getPublicApplicationFormConfig(slug: string) {
       requireTranscript: settings.requireTranscript,
       decisionWindowHours: settings.decisionWindowHours,
       isOpen: windowState.isOpen && evt.status === 'published',
-      closedReason: evt.status !== 'published' ? 'Etkinlik henüz başvuruya açık değil.' : windowState.reason,
+      closedReason:
+        evt.status !== 'published' ? 'Etkinlik henüz başvuruya açık değil.' : windowState.reason,
     },
   };
 }
@@ -377,7 +386,8 @@ export async function updateTrackedApplication(
       studentNumber: input.studentNumber !== undefined ? input.studentNumber : app.studentNumber,
       department: input.department !== undefined ? input.department : app.department,
       studyYear: input.studyYear !== undefined ? input.studyYear : app.studyYear,
-      githubUsername: input.githubUsername !== undefined ? input.githubUsername : app.githubUsername,
+      githubUsername:
+        input.githubUsername !== undefined ? input.githubUsername : app.githubUsername,
       motivation: input.motivation !== undefined ? input.motivation : app.motivation,
       experienceSummary:
         input.experienceSummary !== undefined ? input.experienceSummary : app.experienceSummary,

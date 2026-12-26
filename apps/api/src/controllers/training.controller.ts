@@ -1,10 +1,22 @@
-﻿import type { Request, Response, NextFunction } from 'express';
+﻿import type {
+  AnswerQuestionInput,
+  CreateEvaluationInput,
+  CreateMaterialInput,
+  CreateQuestionInput,
+  CreateSessionInput,
+  UpdateSessionActualMinutesInput,
+} from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
 import { trainingService } from '../services/training.service.js';
 
 export const trainingController = {
   createSession: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await trainingService.createSession(String(req.params.eventId), req.body);
+      const data = await trainingService.createSession(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateSessionInput,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -13,7 +25,7 @@ export const trainingController = {
 
   listSessions: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await trainingService.listSessions(String(req.params.eventId));
+      const data = await trainingService.listSessions(req.actor, String(req.params.eventId));
       res.json(data);
     } catch (err) {
       next(err);
@@ -22,7 +34,7 @@ export const trainingController = {
 
   getSessionDetail: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await trainingService.getSessionDetail(String(req.params.sessionId));
+      const data = await trainingService.getSessionDetail(req.actor, String(req.params.sessionId));
       res.json(data);
     } catch (err) {
       next(err);
@@ -31,7 +43,12 @@ export const trainingController = {
 
   updateActualMinutes: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await trainingService.updateActualMinutes(String(req.params.sessionId), req.body.actualMinutes);
+      const body = req.body as UpdateSessionActualMinutesInput;
+      const data = await trainingService.updateActualMinutes(
+        req.actor,
+        String(req.params.sessionId),
+        body.actualMinutes,
+      );
       res.json(data);
     } catch (err) {
       next(err);
@@ -40,8 +57,11 @@ export const trainingController = {
 
   addMaterial: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await trainingService.addMaterial(String(req.params.sessionId), userId, req.body);
+      const data = await trainingService.addMaterial(
+        req.actor,
+        String(req.params.sessionId),
+        req.body as CreateMaterialInput,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -50,8 +70,12 @@ export const trainingController = {
 
   askQuestion: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await trainingService.askQuestion(String(req.params.sessionId), userId, req.body.question);
+      const body = req.body as CreateQuestionInput;
+      const data = await trainingService.askQuestion(
+        req.actor,
+        String(req.params.sessionId),
+        body.question,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -60,8 +84,12 @@ export const trainingController = {
 
   answerQuestion: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await trainingService.answerQuestion(String(req.params.questionId), userId, req.body.answer);
+      const body = req.body as AnswerQuestionInput;
+      const data = await trainingService.answerQuestion(
+        req.actor,
+        String(req.params.questionId),
+        body.answer,
+      );
       res.json(data);
     } catch (err) {
       next(err);
@@ -70,12 +98,12 @@ export const trainingController = {
 
   submitEvaluation: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
+      const body = req.body as CreateEvaluationInput;
       const data = await trainingService.submitEvaluation(
+        req.actor,
         String(req.params.sessionId),
-        userId,
-        req.body.rating,
-        req.body.comment,
+        body.rating,
+        body.comment,
       );
       res.status(201).json(data);
     } catch (err) {
@@ -85,7 +113,10 @@ export const trainingController = {
 
   getEvaluationSummary: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await trainingService.getEvaluationSummary(String(req.params.sessionId));
+      const data = await trainingService.getEvaluationSummary(
+        req.actor,
+        String(req.params.sessionId),
+      );
       res.json(data);
     } catch (err) {
       next(err);

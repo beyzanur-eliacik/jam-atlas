@@ -6,13 +6,10 @@ import {
 
 describe('secim puanlama ve oncelik kurallari', () => {
   it('dinamik kriter agirliklarina gore normalize edilmis puan hesaplar', () => {
-    const score = computeWeightedCriterionScore(
-      { motivation: 80, experience: 60 },
-      [
-        { code: 'motivation', weight: 3, maxScore: 100, isActive: true },
-        { code: 'experience', weight: 1, maxScore: 100, isActive: true },
-      ],
-    );
+    const score = computeWeightedCriterionScore({ motivation: 80, experience: 60 }, [
+      { code: 'motivation', weight: 3, maxScore: 100, isActive: true },
+      { code: 'experience', weight: 1, maxScore: 100, isActive: true },
+    ]);
     // (80*3 + 60*1) / 4 = 75
     expect(score).toBe(75);
   });

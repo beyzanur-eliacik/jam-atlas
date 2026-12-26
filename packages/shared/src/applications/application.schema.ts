@@ -47,7 +47,10 @@ export const updateSelectionSettingsSchema = z.object({
         .toLowerCase()
         .min(3)
         .max(120)
-        .regex(/^[a-z0-9.-]+\.[a-z]{2,}$/, 'Geçerli bir alan adı girin (ör. ogr.balikesir.edu.tr).'),
+        .regex(
+          /^[a-z0-9.-]+\.[a-z]{2,}$/,
+          'Geçerli bir alan adı girin (ör. ogr.balikesir.edu.tr).',
+        ),
     )
     .min(1, 'En az bir izinli e-posta alan adı gereklidir.')
     .max(20),

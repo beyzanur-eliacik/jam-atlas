@@ -31,8 +31,17 @@ describe('tema gorsel yukleme ve zararli dosya reddi entegrasyonu (Kabul Testi 1
           objectKey: params.objectKey,
         });
       },
+      putGameObject(params) {
+        return Promise.resolve({
+          bucket: 'games',
+          objectKey: params.objectKey,
+          publicUrl: `http://games.localhost:8080/${params.objectKey}`,
+        });
+      },
       createSignedDownloadUrl(params) {
-        return Promise.resolve(`http://localhost:9000/${params.bucket}/${params.objectKey}?sig=test`);
+        return Promise.resolve(
+          `http://localhost:9000/${params.bucket}/${params.objectKey}?sig=test`,
+        );
       },
     });
   });

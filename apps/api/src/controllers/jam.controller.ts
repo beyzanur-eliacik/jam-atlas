@@ -1,129 +1,223 @@
-import type { Request, Response, NextFunction } from 'express';
-import {
-  createHeartbeatSchema,
-  createTeamInviteSchema,
-  createTeamSchema,
-  creativeInputUpsertSchema,
-  respondTeamInviteSchema,
+import type {
+  AutoFormTeamsInput,
+  CreateHeartbeatInput,
+  CreateTeamInput,
+  CreateTeamInviteInput,
+  CreativeInputUpsertInput,
+  RespondTeamInviteInput,
+  UpdateJamConfigInput,
+  UpsertJamThemeInput,
 } from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
+import { jamConfigService } from '../services/jam-config.service.js';
 import { jamService } from '../services/jam.service.js';
 
-function getUserId(req: Request): string {
-  const user = (req as Request & { user?: { id: string } }).user;
-  if (!user?.id) {
-    throw Object.assign(new Error('Oturum açmanız gerekiyor.'), { status: 401 });
-  }
-  return user.id;
-}
-
 export const jamController = {
-  async upsertCreativeInput(req: Request, res: Response, next: NextFunction) {
+  upsertCreativeInput: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const parsed = creativeInputUpsertSchema.parse(req.body);
-      const result = await jamService.upsertCreativeInput(String(req.params.eventId), userId, parsed);
+      const result = await jamService.upsertCreativeInput(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreativeInputUpsertInput,
+      );
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async listCreativeInputs(req: Request, res: Response, next: NextFunction) {
+  listCreativeInputs: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await jamService.listCreativeInputs(String(req.params.eventId));
+      const result = await jamService.listCreativeInputs(req.actor, String(req.params.eventId));
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async createTeam(req: Request, res: Response, next: NextFunction) {
+  createTeam: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const parsed = createTeamSchema.parse(req.body);
-      const result = await jamService.createTeam(String(req.params.eventId), userId, parsed);
+      const result = await jamService.createTeam(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateTeamInput,
+      );
       res.status(201).json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async listTeams(req: Request, res: Response, next: NextFunction) {
+  listTeams: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await jamService.listTeams(String(req.params.eventId));
+      const result = await jamService.listTeams(req.actor, String(req.params.eventId));
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async createInvite(req: Request, res: Response, next: NextFunction) {
+  createInvite: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const parsed = createTeamInviteSchema.parse(req.body);
-      const result = await jamService.createInvite(String(req.params.teamId), userId, parsed);
+      const result = await jamService.createInvite(
+        req.actor,
+        String(req.params.teamId),
+        req.body as CreateTeamInviteInput,
+      );
       res.status(201).json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async listMyInvites(req: Request, res: Response, next: NextFunction) {
+  listMyInvites: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const result = await jamService.listMyInvites(userId);
+      const result = await jamService.listMyInvites(req.actor);
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async respondInvite(req: Request, res: Response, next: NextFunction) {
+  respondInvite: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const parsed = respondTeamInviteSchema.parse(req.body);
-      const result = await jamService.respondInvite(String(req.params.inviteId), userId, parsed);
+      const result = await jamService.respondInvite(
+        req.actor,
+        String(req.params.inviteId),
+        req.body as RespondTeamInviteInput,
+      );
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async calculateCompatibility(req: Request, res: Response, next: NextFunction) {
+  calculateCompatibility: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const result = await jamService.calculateCompatibilityForUser(String(req.params.eventId), userId);
+      const result = await jamService.calculateCompatibilityForUser(
+        req.actor,
+        String(req.params.eventId),
+      );
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async listCompatibility(req: Request, res: Response, next: NextFunction) {
+  listCompatibility: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const result = await jamService.listCompatibilityScores(String(req.params.eventId), userId);
+      const result = await jamService.listCompatibilityScores(
+        req.actor,
+        String(req.params.eventId),
+      );
       res.json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async createHeartbeat(req: Request, res: Response, next: NextFunction) {
+  createHeartbeat: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = getUserId(req);
-      const parsed = createHeartbeatSchema.parse(req.body);
-      const result = await jamService.createHeartbeat(String(req.params.teamId), userId, parsed);
+      const result = await jamService.createHeartbeat(
+        req.actor,
+        String(req.params.teamId),
+        req.body as CreateHeartbeatInput,
+      );
       res.status(201).json(result);
     } catch (err) {
       next(err);
     }
   },
 
-  async listHeartbeats(req: Request, res: Response, next: NextFunction) {
+  listHeartbeats: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const result = await jamService.listHeartbeats(String(req.params.teamId));
+      const result = await jamService.listHeartbeats(req.actor, String(req.params.teamId));
       res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getJamConfig: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const cfg = await jamConfigService.getOrCreate(req.actor, String(req.params.eventId));
+      res.json(cfg);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  updateJamConfig: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const cfg = await jamConfigService.update(
+        req.actor,
+        String(req.params.eventId),
+        req.body as UpdateJamConfigInput,
+      );
+      res.json(cfg);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  getJamTheme: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const theme = await jamConfigService.getTheme(req.actor, String(req.params.eventId));
+      res.json(theme);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  upsertJamTheme: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const updated = await jamConfigService.upsertTheme(
+        req.actor,
+        String(req.params.eventId),
+        req.body as UpsertJamThemeInput,
+      );
+      res.json(updated);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  removeTeamMember: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await jamService.leaveOrRemoveMember(
+        req.actor,
+        String(req.params.teamId),
+        String(req.params.userId),
+      );
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  previewAutoFormTeams: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await jamService.autoFormTeams(
+        req.actor,
+        String(req.params.eventId),
+        req.body as AutoFormTeamsInput,
+        false,
+      );
+      res.json(result);
+    } catch (err) {
+      next(err);
+    }
+  },
+
+  confirmAutoFormTeams: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await jamService.autoFormTeams(
+        req.actor,
+        String(req.params.eventId),
+        req.body as AutoFormTeamsInput,
+        true,
+      );
+      res.status(201).json(result);
     } catch (err) {
       next(err);
     }

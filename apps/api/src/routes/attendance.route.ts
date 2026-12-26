@@ -28,7 +28,4 @@ attendanceRouter.get(
   '/training/sessions/:sessionId/attendance',
   attendanceController.listSessionAttendance,
 );
-attendanceRouter.get(
-  '/events/:eventId/attendance/me',
-  attendanceController.getUserSummary,
-);
+attendanceRouter.get('/events/:eventId/attendance/me', attendanceController.getUserSummary);

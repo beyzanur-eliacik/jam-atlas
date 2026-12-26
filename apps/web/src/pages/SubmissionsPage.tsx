@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -45,7 +45,7 @@ export function SubmissionsPage() {
     loadItems();
   }, [eventId]);
 
-  const handleCreateSubmission = async (e: React.FormEvent) => {
+  const handleCreateSubmission = async (e: FormEvent) => {
     e.preventDefault();
     if (!eventId) return;
     setSubmitting(true);
@@ -53,7 +53,7 @@ export function SubmissionsPage() {
     try {
       await apiRequest(`/api/events/${eventId}/submissions`, {
         method: 'POST',
-        body: JSON.stringify({ teamId, title, slug, summary }),
+        body: { teamId, title, slug, summary },
       });
       setTeamId('');
       setTitle('');
@@ -74,7 +74,7 @@ export function SubmissionsPage() {
     try {
       await apiRequest(`/api/submissions/${submissionId}/builds`, {
         method: 'POST',
-        body: JSON.stringify({ platform: 'WEB', version: '1.0.0', entryUrl, isPlayable: true }),
+        body: { platform: 'WEB', version: '1.0.0', entryUrl, isPlayable: true },
       });
       setBuildUrls((prev) => ({ ...prev, [submissionId]: '' }));
       loadItems();
@@ -90,7 +90,10 @@ export function SubmissionsPage() {
       <h1 className="text-2xl font-bold text-[#1F2A33]">Oyun Teslimleri ve Yayın</h1>
       {error && <div className="rounded bg-red-50 p-3 text-sm text-red-700">{error}</div>}
 
-      <form onSubmit={handleCreateSubmission} className="rounded-lg border p-4 bg-[#F4EFE6] space-y-3">
+      <form
+        onSubmit={(e) => void handleCreateSubmission(e)}
+        className="rounded-lg border p-4 bg-[#F4EFE6] space-y-3"
+      >
         <h2 className="text-base font-semibold text-[#1F2A33]">Yeni Oyun Teslimi Ekle</h2>
         <div className="grid gap-3 sm:grid-cols-2">
           <input
@@ -138,15 +141,25 @@ export function SubmissionsPage() {
           {items.map((item) => {
             const hasWebBuild = item.builds.some((b) => b.platform === 'WEB' && b.isPlayable);
             return (
-              <div key={item.id} className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-3">
+              <div
+                key={item.id}
+                className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-3"
+              >
                 <div className="flex items-center justify-between">
                   <h2 className="text-lg font-semibold">{item.title}</h2>
-                  <span className="text-xs px-2 py-1 rounded bg-[#6E8B74]/20 text-[#1F2A33]">{item.status}</span>
+                  <span className="text-xs px-2 py-1 rounded bg-[#6E8B74]/20 text-[#1F2A33]">
+                    {item.status}
+                  </span>
                 </div>
                 <p className="text-sm text-[#1F2A33]/80">{item.summary}</p>
-                {item.team?.name && <div className="text-xs text-[#1D5C7A]">Keşif Ekibi: {item.team.name}</div>}
+                {item.team?.name && (
+                  <div className="text-xs text-[#1D5C7A]">Keşif Ekibi: {item.team.name}</div>
+                )}
                 {hasWebBuild && (
-                  <Link to={`/submissions/${item.id}/play`} className="inline-block text-sm font-medium text-[#B34A22] hover:underline">
+                  <Link
+                    to={`/submissions/${item.id}/play`}
+                    className="inline-block text-sm font-medium text-[#B34A22] hover:underline"
+                  >
                     İzole Oynatıcıda Aç
                   </Link>
                 )}
@@ -154,12 +167,14 @@ export function SubmissionsPage() {
                   <input
                     placeholder="WEB Build URL (https://...)"
                     value={buildUrls[item.id] ?? ''}
-                    onChange={(e) => setBuildUrls((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                    onChange={(e) =>
+                      setBuildUrls((prev) => ({ ...prev, [item.id]: e.target.value }))
+                    }
                     className="flex-1 rounded border px-3 py-1 text-xs bg-white"
                   />
                   <button
                     type="button"
-                    onClick={() => handleAddBuild(item.id)}
+                    onClick={() => void handleAddBuild(item.id)}
                     className="rounded bg-[#B34A22] px-3 py-1 text-xs font-medium text-white hover:opacity-90"
                   >
                     Build Ekle

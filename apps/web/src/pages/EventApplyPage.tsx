@@ -122,7 +122,10 @@ export function EventApplyPage() {
           <p>
             <code style={{ wordBreak: 'break-all' }}>{submittedToken}</code>
           </p>
-          <Link className="btn btn-primary" to={`/applications/track?token=${encodeURIComponent(submittedToken)}`}>
+          <Link
+            className="btn btn-primary"
+            to={`/applications/track?token=${encodeURIComponent(submittedToken)}`}
+          >
             Başvurumu Takip Et / Güncelle
           </Link>
         </div>
@@ -157,7 +160,9 @@ export function EventApplyPage() {
               value={roleTrack}
               onChange={(e) => setRoleTrack(e.target.value as ApplicationTrack)}
             >
-              <option value="programmer">Programcı (Kontenjan: {config.event.programmerQuota})</option>
+              <option value="programmer">
+                Programcı (Kontenjan: {config.event.programmerQuota})
+              </option>
               <option value="designer">Tasarımcı (Kontenjan: {config.event.designerQuota})</option>
             </select>
           </label>
@@ -250,7 +255,11 @@ export function EventApplyPage() {
             />
           </label>
 
-          <button className="btn btn-primary" type="submit" disabled={submitting || !config.form.isOpen}>
+          <button
+            className="btn btn-primary"
+            type="submit"
+            disabled={submitting || !config.form.isOpen}
+          >
             {submitting ? 'Gönderiliyor...' : 'Başvuruyu Gönder'}
           </button>
         </form>

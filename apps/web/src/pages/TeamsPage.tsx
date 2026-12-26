@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -44,17 +44,25 @@ export function TeamsPage() {
       ) : (
         <div className="grid gap-4">
           {teams.map((t) => (
-            <div key={t.id} className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-2">
+            <div
+              key={t.id}
+              className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-2"
+            >
               <div className="flex items-center justify-between">
                 <h2 className="text-lg font-semibold">{t.name}</h2>
                 <span className="text-xs px-2 py-1 rounded bg-gray-100">{t.status}</span>
               </div>
               {t.description && <p className="text-sm text-gray-600">{t.description}</p>}
               <div className="text-xs text-gray-500 flex flex-wrap gap-4">
-                <span>Üyeler: {t.members.length} / {t.maxMembers}</span>
+                <span>
+                  Üyeler: {t.members.length} / {t.maxMembers}
+                </span>
                 {t.tableNumber && <span>Masa: {t.tableNumber}</span>}
               </div>
-              <Link to={`/teams/${t.id}/heartbeats`} className="inline-block text-sm text-[#B34A22] hover:underline">
+              <Link
+                to={`/teams/${t.id}/heartbeats`}
+                className="inline-block text-sm text-[#B34A22] hover:underline"
+              >
                 Feneri (Kalp Atışını) Görüntüle
               </Link>
             </div>

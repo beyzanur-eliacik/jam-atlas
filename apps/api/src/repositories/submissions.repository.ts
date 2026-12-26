@@ -1,5 +1,9 @@
 ﻿import { getPrisma } from '../lib/prisma.js';
-import type { CreateGameBuildInput, CreateSubmissionInput, SubmissionStatusSchema } from '@jam-atlas/shared';
+import type {
+  CreateGameBuildInput,
+  CreateSubmissionInput,
+  SubmissionStatusSchema,
+} from '@jam-atlas/shared';
 import type { z } from 'zod';
 
 type SubmissionStatus = z.infer<typeof SubmissionStatusSchema>;
@@ -15,7 +19,18 @@ export const submissionsRepository = {
   findById(submissionId: string) {
     return getPrisma().gameSubmission.findUnique({
       where: { id: submissionId },
-      include: { team: { select: { id: true, name: true, slug: true } }, builds: true },
+      include: {
+        team: {
+          select: {
+            id: true,
+            name: true,
+            slug: true,
+            members: { select: { userId: true } },
+          },
+        },
+        event: { select: { id: true, jamEndsAt: true } },
+        builds: true,
+      },
     });
   },
   create(eventId: string, data: CreateSubmissionInput) {

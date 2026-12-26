@@ -1,6 +1,10 @@
 ﻿import crypto from 'node:crypto';
 import { getPrisma } from '../lib/prisma.js';
-import type { CreateCertificateInput, CreateMediaAssetInput, CreateSponsorInput } from '@jam-atlas/shared';
+import type {
+  CreateCertificateInput,
+  CreateMediaAssetInput,
+  CreateSponsorInput,
+} from '@jam-atlas/shared';
 
 export const mediaRepository = {
   listMediaByEvent(eventId: string) {
@@ -33,8 +37,19 @@ export const mediaRepository = {
       where: { code },
       include: {
         event: { select: { id: true, title: true } },
-        user: { select: { id: true, email: true } },
+        user: { select: { id: true, email: true, fullName: true } },
       },
+    });
+  },
+  findCertificateById(id: string) {
+    return getPrisma().certificate.findUnique({
+      where: { id },
+    });
+  },
+  revokeCertificate(id: string) {
+    return getPrisma().certificate.update({
+      where: { id },
+      data: { revokedAt: new Date() },
     });
   },
   listSponsorsByEvent(eventId: string) {

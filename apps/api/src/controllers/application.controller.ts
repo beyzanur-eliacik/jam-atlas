@@ -30,7 +30,13 @@ function paramStr(req: Request, name: string): string {
 }
 
 function parseZod<T>(
-  schema: { safeParse: (d: unknown) => { success: boolean; data?: T; error?: { issues: Array<{ path: PropertyKey[]; message: string }> } } },
+  schema: {
+    safeParse: (d: unknown) => {
+      success: boolean;
+      data?: T;
+      error?: { issues: Array<{ path: PropertyKey[]; message: string }> };
+    };
+  },
   raw: unknown,
 ): T {
   const parsed = schema.safeParse(raw);
@@ -74,7 +80,12 @@ export async function handleSubmitPublicApplication(
         }
       : undefined;
 
-    const result = await applicationService.submitPublicApplication(slug, input, file, getMeta(req));
+    const result = await applicationService.submitPublicApplication(
+      slug,
+      input,
+      file,
+      getMeta(req),
+    );
     res.status(201).json(result);
   } catch (err) {
     next(err);
@@ -110,7 +121,11 @@ export async function handleUpdateTrackedApplication(
         }
       : undefined;
 
-    const application = await applicationService.updateTrackedApplication(input, file, getMeta(req));
+    const application = await applicationService.updateTrackedApplication(
+      input,
+      file,
+      getMeta(req),
+    );
     res.json({ application });
   } catch (err) {
     next(err);

@@ -1,8 +1,12 @@
 ﻿import { getPrisma } from '../lib/prisma.js';
 
 export const attendanceRepository = {
-  createQrToken: (data: { sessionId: string; tokenHash: string; expiresAt: Date; createdById: string }) =>
-    getPrisma().attendanceQrToken.create({ data }),
+  createQrToken: (data: {
+    sessionId: string;
+    tokenHash: string;
+    expiresAt: Date;
+    createdById: string;
+  }) => getPrisma().attendanceQrToken.create({ data }),
 
   findQrTokenByHash: (tokenHash: string) =>
     getPrisma().attendanceQrToken.findUnique({ where: { tokenHash } }),

@@ -6,7 +6,13 @@ import { apiRequest, ApiClientError } from '../lib/api-client';
 
 interface TrackedApplication {
   id: string;
-  event: { id: string; slug: string; title: string; year: number; applicationEndsAt: string | null };
+  event: {
+    id: string;
+    slug: string;
+    title: string;
+    year: number;
+    applicationEndsAt: string | null;
+  };
   email: string;
   fullName: string;
   roleTrack: ApplicationTrack;

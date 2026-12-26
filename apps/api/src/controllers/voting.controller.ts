@@ -1,34 +1,46 @@
-﻿import type { Request, Response, NextFunction } from 'express';
-import { castVoteSchema, createVotingCriterionSchema } from '@jam-atlas/shared';
+﻿import type { CastVoteInput, CreateVotingCriterionInput } from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
 import { votingService } from '../services/voting.service.js';
 
 export const votingController = {
-  async listCriteria(req: Request, res: Response, next: NextFunction) {
+  listCriteria: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const items = await votingService.listCriteria(String(req.params.eventId));
+      const items = await votingService.listCriteria(req.actor, String(req.params.eventId));
       res.json(items);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async createCriterion(req: Request, res: Response, next: NextFunction) {
+  createCriterion: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createVotingCriterionSchema.parse(req.body);
-      const created = await votingService.createCriterion(String(req.params.eventId), parsed);
+      const created = await votingService.createCriterion(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateVotingCriterionInput,
+      );
       res.status(201).json(created);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async castVote(req: Request, res: Response, next: NextFunction) {
+  castVote: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const voterId = (req as Request & { user?: { id: string } }).user?.id ?? String(req.body.voterId ?? '');
-      if (!voterId) { res.status(401).json({ message: 'Oy kullanmak için oturum açmalısınız.' }); return; }
-      const parsed = castVoteSchema.parse(req.body);
-      const vote = await votingService.castVote(String(req.params.submissionId), voterId, parsed);
+      const vote = await votingService.castVote(
+        req.actor,
+        String(req.params.submissionId),
+        req.body as CastVoteInput,
+      );
       res.status(201).json(vote);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async getResults(req: Request, res: Response, next: NextFunction) {
+  getResults: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const results = await votingService.getResults(String(req.params.eventId));
+      const results = await votingService.getResults(req.actor, String(req.params.eventId));
       res.json(results);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
 };

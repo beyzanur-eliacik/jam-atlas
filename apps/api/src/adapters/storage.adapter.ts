@@ -24,6 +24,11 @@ export interface StorageAdapter {
     body: Buffer;
     contentType: string;
   }): Promise<StoragePrivatePutResult>;
+  putGameObject(params: {
+    objectKey: string;
+    body: Buffer;
+    contentType: string;
+  }): Promise<StoragePutResult>;
   createSignedDownloadUrl(params: {
     bucket: string;
     objectKey: string;
@@ -36,13 +41,17 @@ export class MinioStorageAdapter implements StorageAdapter {
   private readonly client: S3Client;
   private readonly publicBucket: string;
   private readonly privateBucket: string;
+  private readonly gamesBucket: string;
   private readonly publicBaseUrl: string;
+  private readonly gamesOrigin: string;
 
   constructor() {
     const env = getEnv();
     this.publicBucket = env.S3_BUCKET_PUBLIC;
     this.privateBucket = env.S3_BUCKET_PRIVATE;
+    this.gamesBucket = env.S3_BUCKET_GAMES;
     this.publicBaseUrl = env.PUBLIC_STORAGE_BASE_URL.replace(/\/+$/, '');
+    this.gamesOrigin = env.GAMES_ORIGIN.replace(/\/+$/, '');
     this.client = new S3Client({
       region: env.S3_REGION,
       endpoint: env.S3_ENDPOINT,
@@ -94,6 +103,28 @@ export class MinioStorageAdapter implements StorageAdapter {
     return {
       bucket: this.privateBucket,
       objectKey: params.objectKey,
+    };
+  }
+
+  async putGameObject(params: {
+    objectKey: string;
+    body: Buffer;
+    contentType: string;
+  }): Promise<StoragePutResult> {
+    await this.client.send(
+      new PutObjectCommand({
+        Bucket: this.gamesBucket,
+        Key: params.objectKey,
+        Body: params.body,
+        ContentType: params.contentType,
+        CacheControl: 'public, max-age=3600',
+      }),
+    );
+
+    return {
+      bucket: this.gamesBucket,
+      objectKey: params.objectKey,
+      publicUrl: `${this.gamesOrigin}/${params.objectKey}`,
     };
   }
 

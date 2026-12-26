@@ -1,7 +1,15 @@
-﻿import { getPrisma } from '../lib/prisma.js';
+﻿import type { ActorContext } from '@jam-atlas/shared';
+import { NotFoundError, UnauthorizedError } from '../lib/errors.js';
+import { getPrisma } from '../lib/prisma.js';
+import { assertCan } from '../policies/policy.service.js';
 
 export const journeyService = {
-  async getPersonalJourney(eventId: string, userId: string) {
+  async getPersonalJourney(actor: ActorContext | null, eventId: string) {
+    if (!actor) {
+      throw new UnauthorizedError('Kişisel yolculuğunuzu görmek için oturum açmalısınız.');
+    }
+    assertCan(actor, 'journey:read_own', 'journey', eventId, { ownerUserId: actor.userId });
+    const userId = actor.userId;
     const prisma = getPrisma();
 
     const [event, certificates, votesCount, teams] = await Promise.all([
@@ -30,7 +38,9 @@ export const journeyService = {
       }),
     ]);
 
-    if (!event) return null;
+    if (!event) {
+      throw new NotFoundError('Etkinlik bulunamadı.');
+    }
 
     const timeline: Array<{ date: string; category: string; title: string; detail: string }> = [
       {

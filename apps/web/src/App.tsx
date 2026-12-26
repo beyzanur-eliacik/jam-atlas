@@ -119,15 +119,78 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <AttendancePage />
-            <Route path="/events/:eventId/creative-inputs" element={<ProtectedRoute><CreativeInputPage /></ProtectedRoute>} />
-            <Route path="/events/:eventId/teams" element={<ProtectedRoute><TeamsPage /></ProtectedRoute>} />
-            <Route path="/teams/:teamId/heartbeats" element={<ProtectedRoute><HeartbeatsPage />
-            <Route path="/events/:eventId/submissions" element={<ProtectedRoute><SubmissionsPage /></ProtectedRoute>} />
-            <Route path="/submissions/:submissionId/play" element={<ProtectedRoute><GamePlayerPage />
-            <Route path="/events/:eventId/voting" element={<ProtectedRoute><VotingResultsPage />
-            <Route path="/events/:eventId/showcase" element={<ProtectedRoute><EventShowcasePage />
-            <Route path="/events/:eventId/journey" element={<ProtectedRoute><JourneyPage />
-            <Route path="/events/:eventId/archive" element={<ProtectedRoute><ArchiveReportPage /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} /></ProtectedRoute>} />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/creative-inputs"
+              element={
+                <ProtectedRoute>
+                  <CreativeInputPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/teams"
+              element={
+                <ProtectedRoute>
+                  <TeamsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teams/:teamId/heartbeats"
+              element={
+                <ProtectedRoute>
+                  <HeartbeatsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/submissions"
+              element={
+                <ProtectedRoute>
+                  <SubmissionsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/submissions/:submissionId/play"
+              element={
+                <ProtectedRoute>
+                  <GamePlayerPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/voting"
+              element={
+                <ProtectedRoute>
+                  <VotingResultsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/showcase"
+              element={
+                <ProtectedRoute>
+                  <EventShowcasePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/journey"
+              element={
+                <ProtectedRoute>
+                  <JourneyPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/events/:eventId/archive"
+              element={
+                <ProtectedRoute>
+                  <ArchiveReportPage />
                 </ProtectedRoute>
               }
             />

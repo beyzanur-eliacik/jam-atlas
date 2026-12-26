@@ -1,11 +1,15 @@
-﻿import type { Request, Response, NextFunction } from 'express';
+﻿import type { CreateInstructorRateInput, CreatePayoutAdjustmentInput } from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
 import { payoutService } from '../services/payout.service.js';
 
 export const payoutController = {
   setRateCard: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const actorId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await payoutService.setRateCard(String(req.params.eventId), actorId, req.body);
+      const data = await payoutService.setRateCard(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateInstructorRateInput,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -14,11 +18,10 @@ export const payoutController = {
 
   calculateSessionPayout: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const actorId = (req as Request & { user?: { id: string } }).user!.id;
       const data = await payoutService.calculateAndRecordSessionPayout(
+        req.actor,
         String(req.params.eventId),
         String(req.params.sessionId),
-        actorId,
       );
       res.status(201).json(data);
     } catch (err) {
@@ -28,8 +31,11 @@ export const payoutController = {
 
   createAdjustment: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const actorId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await payoutService.createAdjustment(String(req.params.eventId), actorId, req.body);
+      const data = await payoutService.createAdjustment(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreatePayoutAdjustmentInput,
+      );
       res.status(201).json(data);
     } catch (err) {
       next(err);
@@ -38,7 +44,7 @@ export const payoutController = {
 
   listEventLedger: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await payoutService.listEventLedger(String(req.params.eventId));
+      const data = await payoutService.listEventLedger(req.actor, String(req.params.eventId));
       res.json(data);
     } catch (err) {
       next(err);
@@ -47,8 +53,7 @@ export const payoutController = {
 
   listOwnLedger: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const userId = (req as Request & { user?: { id: string } }).user!.id;
-      const data = await payoutService.listOwnLedger(String(req.params.eventId), userId);
+      const data = await payoutService.listOwnLedger(req.actor, String(req.params.eventId));
       res.json(data);
     } catch (err) {
       next(err);
@@ -57,9 +62,12 @@ export const payoutController = {
 
   exportCsv: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const csv = await payoutService.exportCsv(String(req.params.eventId));
+      const csv = await payoutService.exportCsv(req.actor, String(req.params.eventId));
       res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="hakedis-${String(req.params.eventId)}.csv"`);
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="hakedis-${String(req.params.eventId)}.csv"`,
+      );
       res.send(csv);
     } catch (err) {
       next(err);

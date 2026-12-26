@@ -34,7 +34,11 @@ async function main() {
         { name: 'Eğlence', weight: 1.5, maxScore: 5, sortOrder: 1 },
         { name: 'Tamamlanmışlık', weight: 1.2, maxScore: 5, sortOrder: 2 },
       ],
-      sponsor: { name: 'BAÜN Oyun Topluluğu', tier: 'COMMUNITY' as const, contributionAmount: 15000 },
+      sponsor: {
+        name: 'BAÜN Oyun Topluluğu',
+        tier: 'COMMUNITY' as const,
+        contributionAmount: 15000,
+      },
     },
   ];
 
@@ -50,7 +54,7 @@ async function main() {
         title: item.title,
         slug: item.slug,
         description: item.description,
-      } as any,
+      },
     });
 
     for (const c of item.criteria) {

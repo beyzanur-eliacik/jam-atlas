@@ -1,52 +1,100 @@
-﻿import type { Request, Response, NextFunction } from 'express';
-import { createCertificateSchema, createMediaAssetSchema, createSponsorSchema } from '@jam-atlas/shared';
+﻿import type {
+  CreateCertificateInput,
+  CreateMediaAssetInput,
+  CreateSponsorInput,
+} from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
 import { mediaService } from '../services/media.service.js';
 
 export const mediaController = {
-  async listMedia(req: Request, res: Response, next: NextFunction) {
+  listMedia: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const items = await mediaService.listMedia(String(req.params.eventId));
+      const items = await mediaService.listMedia(req.actor, String(req.params.eventId));
       res.json(items);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async createMedia(req: Request, res: Response, next: NextFunction) {
+  createMedia: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createMediaAssetSchema.parse(req.body);
-      const created = await mediaService.createMedia(String(req.params.eventId), parsed);
+      const created = await mediaService.createMedia(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateMediaAssetInput,
+      );
       res.status(201).json(created);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async listCertificates(req: Request, res: Response, next: NextFunction) {
+  listCertificates: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const items = await mediaService.listCertificates(String(req.params.eventId));
+      const items = await mediaService.listCertificates(req.actor, String(req.params.eventId));
       res.json(items);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async issueCertificate(req: Request, res: Response, next: NextFunction) {
+  issueCertificate: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createCertificateSchema.parse(req.body);
-      const created = await mediaService.issueCertificate(String(req.params.eventId), parsed);
+      const created = await mediaService.issueCertificate(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateCertificateInput,
+      );
       res.status(201).json(created);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async verifyCertificate(req: Request, res: Response, next: NextFunction) {
+  verifyCertificate: async (req: Request, res: Response, next: NextFunction) => {
     try {
       const cert = await mediaService.verifyCertificate(String(req.params.code));
-      if (!cert) { res.status(404).json({ message: 'Sertifika bulunamadı.' }); return; }
       res.json(cert);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async listSponsors(req: Request, res: Response, next: NextFunction) {
+  revokeCertificate: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const data = await mediaService.listSponsorsWithBudget(String(req.params.eventId));
+      const updated = await mediaService.revokeCertificate(
+        req.actor,
+        String(req.params.certificateId),
+      );
+      res.json(updated);
+    } catch (e) {
+      next(e);
+    }
+  },
+  downloadCertificatePdf: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const code = String(req.params.code);
+      const pdf = await mediaService.generateCertificatePdf(code);
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="sertifika-${code}.pdf"`);
+      res.send(pdf);
+    } catch (e) {
+      next(e);
+    }
+  },
+  listSponsors: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const data = await mediaService.listSponsorsWithBudget(req.actor, String(req.params.eventId));
       res.json(data);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async createSponsor(req: Request, res: Response, next: NextFunction) {
+  createSponsor: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createSponsorSchema.parse(req.body);
-      const created = await mediaService.createSponsor(String(req.params.eventId), parsed);
+      const created = await mediaService.createSponsor(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateSponsorInput,
+      );
       res.status(201).json(created);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
 };

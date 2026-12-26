@@ -47,3 +47,8 @@ export const createEvaluationSchema = z.object({
 });
 
 export type CreateSessionInput = z.infer<typeof createSessionSchema>;
+export type UpdateSessionActualMinutesInput = z.infer<typeof updateSessionActualMinutesSchema>;
+export type CreateMaterialInput = z.infer<typeof createMaterialSchema>;
+export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;
+export type AnswerQuestionInput = z.infer<typeof answerQuestionSchema>;
+export type CreateEvaluationInput = z.infer<typeof createEvaluationSchema>;

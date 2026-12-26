@@ -1,38 +1,71 @@
 ﻿import type { Request, Response, NextFunction } from 'express';
+import { buildSimplePdf } from '../lib/pdf.js';
 import { reportsService } from '../services/reports.service.js';
 
 export const reportsController = {
-  async getReport(req: Request, res: Response, next: NextFunction) {
+  getReport: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const report = await reportsService.getEventReport(String(req.params.eventId));
-      if (!report) { res.status(404).json({ message: 'Etkinlik bulunamadı.' }); return; }
+      const report = await reportsService.getEventReport(req.actor, String(req.params.eventId));
       res.json(report);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async getArchive(req: Request, res: Response, next: NextFunction) {
+  getArchive: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const archive = await reportsService.getArchive(String(req.params.eventId));
-      if (!archive) { res.status(404).json({ message: 'Etkinlik bulunamadı.' }); return; }
+      const archive = await reportsService.getArchive(req.actor, String(req.params.eventId));
       res.json(archive);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async exportData(req: Request, res: Response, next: NextFunction) {
+  exportData: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const format = String(req.query.format ?? 'json').toLowerCase();
-      const report = await reportsService.getEventReport(String(req.params.eventId));
-      if (!report) { res.status(404).json({ message: 'Etkinlik bulunamadı.' }); return; }
+      const rawFormat = req.query['format'];
+      const format = typeof rawFormat === 'string' ? rawFormat.toLowerCase() : 'json';
+      const report = await reportsService.exportReport(req.actor, String(req.params.eventId));
 
       if (format === 'csv') {
         const csv = reportsService.toSubmissionsCsv(report.submissions);
         res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-        res.setHeader('Content-Disposition', `attachment; filename="jam-atlas-${report.event.id}.csv"`);
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="jam-atlas-${report.event.id}.csv"`,
+        );
         res.send(csv);
         return;
       }
 
+      if (format === 'pdf') {
+        const lines: string[] = [
+          `Olusturulma: ${report.generatedAt}`,
+          `Ekip Sayisi: ${report.stats.teamCount}`,
+          `Oyun Teslimi / Yayin: ${report.stats.submissionCount} / ${report.stats.publishedCount}`,
+          `Toplam Oy: ${report.stats.voteCount}`,
+          `Sertifika Sayisi: ${report.stats.certificateCount}`,
+          `Sponsor Sayisi: ${report.stats.sponsorCount}`,
+          `Toplam Sponsor Butcesi: ${report.stats.totalBudget} TRY`,
+          '--- Oyun Teslimleri ---',
+          ...report.submissions.map((s) => `${s.title} (${s.team.name}) - ${s.status}`),
+        ];
+        const pdf = buildSimplePdf(`Jam Atlas Raporu - ${report.event.title}`, lines);
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename="jam-atlas-${report.event.id}.pdf"`,
+        );
+        res.send(pdf);
+        return;
+      }
+
       res.setHeader('Content-Type', 'application/json; charset=utf-8');
-      res.setHeader('Content-Disposition', `attachment; filename="jam-atlas-${report.event.id}.json"`);
+      res.setHeader(
+        'Content-Disposition',
+        `attachment; filename="jam-atlas-${report.event.id}.json"`,
+      );
       res.send(JSON.stringify(report, null, 2));
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
 };

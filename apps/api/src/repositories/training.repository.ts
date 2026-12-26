@@ -67,13 +67,24 @@ export const trainingRepository = {
   addQuestion: (data: { sessionId: string; authorId: string; question: string }) =>
     getPrisma().sessionQuestion.create({ data }),
 
+  findQuestionById: (questionId: string) =>
+    getPrisma().sessionQuestion.findUnique({
+      where: { id: questionId },
+      include: { session: { select: { id: true, eventId: true } } },
+    }),
+
   answerQuestion: (questionId: string, answeredById: string, answer: string) =>
     getPrisma().sessionQuestion.update({
       where: { id: questionId },
       data: { answer, answeredById, answeredAt: new Date() },
     }),
 
-  upsertEvaluation: (data: { sessionId: string; userId: string; rating: number; comment?: string }) =>
+  upsertEvaluation: (data: {
+    sessionId: string;
+    userId: string;
+    rating: number;
+    comment?: string;
+  }) =>
     getPrisma().sessionEvaluation.upsert({
       where: { sessionId_userId: { sessionId: data.sessionId, userId: data.userId } },
       create: data,

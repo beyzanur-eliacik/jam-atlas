@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { EventThemeProvider, type ThemeSnapshotData } from '../components/EventThemeProvider';
 import { StatusBanner } from '../components/StatusBanner';
+import { useAuth } from '../context/AuthContext';
 import { apiRequest, ApiClientError } from '../lib/api-client';
 
 interface EventDetail {
@@ -52,6 +53,7 @@ function formatRemaining(targetIso: string): string {
 }
 
 export function EventPublicPage() {
+  const { user } = useAuth();
   const { slug } = useParams();
   const [searchParams] = useSearchParams();
   const preview = searchParams.get('preview') === '1';
@@ -143,13 +145,49 @@ export function EventPublicPage() {
                 {theme && <span className="badge">Tema v{theme.version}</span>}
               </div>
               <h1 style={{ marginBottom: '0.25rem' }}>{event.title}</h1>
-              <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}>
+              <div
+                style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginTop: '0.5rem' }}
+              >
                 <Link className="btn btn-primary" to={`/events/${event.slug}/apply`}>
                   Başvur
                 </Link>
                 <Link className="btn" to="/applications/track">
                   Başvuru Takip
                 </Link>
+                {user && (
+                  <>
+                    <Link className="btn" to={`/events/${event.id}/journey`}>
+                      Yolculuğum
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/training`}>
+                      Eğitim Rotası
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/attendance`}>
+                      Yoklama
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/creative-inputs`}>
+                      Yaratıcı Girdi
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/teams`}>
+                      Keşif Ekipleri
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/submissions`}>
+                      Oyun Teslimleri
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/voting`}>
+                      Oylama &amp; Sonuçlar
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/showcase`}>
+                      Vitrin &amp; Sponsorlar
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/archive`}>
+                      Arşiv &amp; Rapor
+                    </Link>
+                    <Link className="btn" to={`/events/${event.id}/payouts`}>
+                      Hakedişler
+                    </Link>
+                  </>
+                )}
               </div>
               <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
                 {event.location ?? 'Konum açıklanacak'} •{' '}

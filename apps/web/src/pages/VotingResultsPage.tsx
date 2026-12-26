@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -59,7 +59,9 @@ export function VotingResultsPage() {
                 className="rounded border px-3 py-1.5 bg-[#F4EFE6] text-sm text-[#1F2A33]"
               >
                 <span className="font-medium">{c.name}</span>{' '}
-                <span className="text-xs text-[#1D5C7A]">(Ağırlık: {c.weight}x · Max: {c.maxScore})</span>
+                <span className="text-xs text-[#1D5C7A]">
+                  (Ağırlık: {c.weight}x · Max: {c.maxScore})
+                </span>
               </div>
             ))}
           </div>

@@ -1,40 +1,86 @@
-﻿import type { Request, Response, NextFunction } from 'express';
-import { createGameBuildSchema, createSubmissionSchema, updateSubmissionStatusSchema } from '@jam-atlas/shared';
+﻿import type {
+  CreateGameBuildInput,
+  CreateSubmissionInput,
+  UpdateSubmissionStatusInput,
+} from '@jam-atlas/shared';
+import type { Request, Response, NextFunction } from 'express';
+import { ValidationError } from '../lib/errors.js';
 import { submissionsService } from '../services/submissions.service.js';
 
 export const submissionsController = {
-  async list(req: Request, res: Response, next: NextFunction) {
+  list: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const items = await submissionsService.listByEvent(String(req.params.eventId));
+      const items = await submissionsService.listByEvent(req.actor, String(req.params.eventId));
       res.json(items);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async getById(req: Request, res: Response, next: NextFunction) {
+  getById: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const item = await submissionsService.getById(String(req.params.submissionId));
-      if (!item) { res.status(404).json({ message: 'Oyun teslimi bulunamadi.' }); return; }
+      const item = await submissionsService.getById(req.actor, String(req.params.submissionId));
       res.json(item);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async create(req: Request, res: Response, next: NextFunction) {
+  create: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createSubmissionSchema.parse(req.body);
-      const created = await submissionsService.create(String(req.params.eventId), parsed);
+      const created = await submissionsService.create(
+        req.actor,
+        String(req.params.eventId),
+        req.body as CreateSubmissionInput,
+      );
       res.status(201).json(created);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async updateStatus(req: Request, res: Response, next: NextFunction) {
+  updateStatus: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = updateSubmissionStatusSchema.parse(req.body);
-      const updated = await submissionsService.updateStatus(String(req.params.submissionId), parsed);
+      const updated = await submissionsService.updateStatus(
+        req.actor,
+        String(req.params.submissionId),
+        req.body as UpdateSubmissionStatusInput,
+      );
       res.json(updated);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
   },
-  async addBuild(req: Request, res: Response, next: NextFunction) {
+  addBuild: async (req: Request, res: Response, next: NextFunction) => {
     try {
-      const parsed = createGameBuildSchema.parse(req.body);
-      const build = await submissionsService.addBuild(String(req.params.submissionId), parsed);
+      const build = await submissionsService.addBuild(
+        req.actor,
+        String(req.params.submissionId),
+        req.body as CreateGameBuildInput,
+      );
       res.status(201).json(build);
-    } catch (e) { next(e); }
+    } catch (e) {
+      next(e);
+    }
+  },
+  uploadWebBuild: async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      if (!req.file) {
+        throw new ValidationError('Oyun paketi dosyası seçilmelidir.');
+      }
+      const bodyRecord = (req.body ?? {}) as Record<string, unknown>;
+      const rawVersion =
+        typeof bodyRecord['version'] === 'string' ? bodyRecord['version'] : undefined;
+      const build = await submissionsService.uploadIsolatedWebBuild(
+        req.actor,
+        String(req.params.submissionId),
+        {
+          buffer: req.file.buffer,
+          originalName: req.file.originalname,
+          mimeType: req.file.mimetype,
+          version: rawVersion,
+        },
+      );
+      res.status(201).json(build);
+    } catch (e) {
+      next(e);
+    }
   },
 };

@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useState } from 'react';
+﻿import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -45,7 +45,7 @@ export function EventShowcasePage() {
     if (!eventId) return;
     Promise.all([
       apiRequest<MediaAssetItem[]>(`/api/events/${eventId}/media`),
-      apiRequest<CertificateItem[]>(`/api/events/${eventId}/certificates`),
+      apiRequest<CertificateItem[]>(`/api/events/${eventId}/certificates`).catch(() => []),
       apiRequest<SponsorsResponse>(`/api/events/${eventId}/sponsors`),
     ])
       .then(([mediaData, certData, sponsorData]) => {
@@ -65,7 +65,9 @@ export function EventShowcasePage() {
     <div className="p-6 space-y-8">
       <div>
         <h1 className="text-2xl font-bold text-[#1F2A33]">Medya, Sertifikalar ve Sponsorlar</h1>
-        <p className="text-sm text-[#1F2A33]/75">Etkinlik galerisi, doğrulanan sertifikalar ve sponsor bütçe özeti</p>
+        <p className="text-sm text-[#1F2A33]/75">
+          Etkinlik galerisi, doğrulanan sertifikalar ve sponsor bütçe özeti
+        </p>
       </div>
 
       <section className="space-y-3">
@@ -80,16 +82,26 @@ export function EventShowcasePage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {sponsors.map((s) => (
-              <div key={s.id} className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-1">
+              <div
+                key={s.id}
+                className="rounded-lg border p-4 bg-[#F4EFE6] text-[#1F2A33] shadow-sm space-y-1"
+              >
                 <div className="flex items-center justify-between">
                   <span className="font-semibold">{s.name}</span>
-                  <span className="text-xs px-2 py-0.5 rounded bg-[#1D5C7A]/15 text-[#1D5C7A]">{s.tier}</span>
+                  <span className="text-xs px-2 py-0.5 rounded bg-[#1D5C7A]/15 text-[#1D5C7A]">
+                    {s.tier}
+                  </span>
                 </div>
                 <div className="text-sm text-[#B34A22] font-medium">
                   {s.contributionAmount.toLocaleString('tr-TR')} {s.currency}
                 </div>
                 {s.websiteUrl && (
-                  <a href={s.websiteUrl} target="_blank" rel="noreferrer" className="text-xs text-[#1D5C7A] hover:underline">
+                  <a
+                    href={s.websiteUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-xs text-[#1D5C7A] hover:underline"
+                  >
                     Web Sitesi
                   </a>
                 )}
@@ -106,7 +118,10 @@ export function EventShowcasePage() {
         ) : (
           <div className="grid gap-2">
             {certificates.map((c) => (
-              <div key={c.id} className="flex items-center justify-between rounded border p-3 bg-[#F4EFE6] text-sm text-[#1F2A33]">
+              <div
+                key={c.id}
+                className="flex items-center justify-between rounded border p-3 bg-[#F4EFE6] text-sm text-[#1F2A33]"
+              >
                 <div>
                   <span className="font-medium">{c.user?.email ?? 'Katılımcı'}</span>{' '}
                   <span className="text-xs text-[#1F2A33]/70">· {c.role}</span>
@@ -125,13 +140,21 @@ export function EventShowcasePage() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2">
             {media.map((m) => (
-              <div key={m.id} className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33] space-y-1">
+              <div
+                key={m.id}
+                className="rounded-lg border p-3 bg-[#F4EFE6] text-[#1F2A33] space-y-1"
+              >
                 <div className="flex items-center justify-between">
                   <span className="font-medium">{m.title}</span>
                   <span className="text-xs text-[#1D5C7A]">{m.type}</span>
                 </div>
                 {m.caption && <p className="text-xs text-[#1F2A33]/75">{m.caption}</p>}
-                <a href={m.url} target="_blank" rel="noreferrer" className="text-xs text-[#B34A22] hover:underline">
+                <a
+                  href={m.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-xs text-[#B34A22] hover:underline"
+                >
                   Medyayı Aç
                 </a>
               </div>

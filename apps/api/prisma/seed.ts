@@ -351,9 +351,30 @@ async function main() {
   if ((await prisma.selectionCriterion.count({ where: { eventId: event2026.id } })) === 0) {
     await prisma.selectionCriterion.createMany({
       data: [
-        { eventId: event2026.id, code: 'motivation', label: 'Motivasyon ve Amaç', weight: 40, maxScore: 100, sortOrder: 1 },
-        { eventId: event2026.id, code: 'experience', label: 'Deneyim ve Projeler', weight: 40, maxScore: 100, sortOrder: 2 },
-        { eventId: event2026.id, code: 'team_fit', label: 'Ekip Uyumu ve İletişim', weight: 20, maxScore: 100, sortOrder: 3 },
+        {
+          eventId: event2026.id,
+          code: 'motivation',
+          label: 'Motivasyon ve Amaç',
+          weight: 40,
+          maxScore: 100,
+          sortOrder: 1,
+        },
+        {
+          eventId: event2026.id,
+          code: 'experience',
+          label: 'Deneyim ve Projeler',
+          weight: 40,
+          maxScore: 100,
+          sortOrder: 2,
+        },
+        {
+          eventId: event2026.id,
+          code: 'team_fit',
+          label: 'Ekip Uyumu ve İletişim',
+          weight: 20,
+          maxScore: 100,
+          sortOrder: 3,
+        },
       ],
     });
   }

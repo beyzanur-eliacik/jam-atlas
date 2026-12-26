@@ -30,6 +30,13 @@ describe('hesapsiz basvuru, domain, PDF private kova ve takip (KT 01, 02, 19)', 
           objectKey: params.objectKey,
         });
       },
+      putGameObject(params) {
+        return Promise.resolve({
+          bucket: 'games',
+          objectKey: params.objectKey,
+          publicUrl: `http://games.localhost:8080/${params.objectKey}`,
+        });
+      },
       createSignedDownloadUrl(params) {
         return Promise.resolve(
           `http://localhost:9000/${params.bucket}/${params.objectKey}?X-Amz-Expires=${params.expiresInSeconds}`,
@@ -102,7 +109,10 @@ describe('hesapsiz basvuru, domain, PDF private kova ve takip (KT 01, 02, 19)', 
       .field('department', 'Bilgisayar Müh.')
       .field('studyYear', '2')
       .field('motivation', 'Katılmak istiyorum')
-      .attach('transcript', FAKE_PDF_EXE, { filename: 'sahte.pdf', contentType: 'application/pdf' });
+      .attach('transcript', FAKE_PDF_EXE, {
+        filename: 'sahte.pdf',
+        contentType: 'application/pdf',
+      });
     expect(badPdf.status).toBe(400);
 
     // 3. Gecerli hesapsiz basvuru + private kova kaydi
@@ -116,7 +126,10 @@ describe('hesapsiz basvuru, domain, PDF private kova ve takip (KT 01, 02, 19)', 
       .field('department', 'Bilgisayar Müh.')
       .field('studyYear', '2')
       .field('motivation', 'İlk motivasyon metnim')
-      .attach('transcript', VALID_PDF, { filename: 'transkript.pdf', contentType: 'application/pdf' });
+      .attach('transcript', VALID_PDF, {
+        filename: 'transkript.pdf',
+        contentType: 'application/pdf',
+      });
     expect(okRes.status).toBe(201);
     const trackingToken = okRes.body.trackingToken as string;
     const applicationId = okRes.body.applicationId as string;
@@ -129,7 +142,9 @@ describe('hesapsiz basvuru, domain, PDF private kova ve takip (KT 01, 02, 19)', 
     expect(storedApp?.trackingTokenHash).not.toBe(trackingToken);
 
     // 4. Takip tokeni ile goruntuleme ve sure icinde guncelleme
-    const trackRes = await agent.get(`/api/applications/track?token=${encodeURIComponent(trackingToken)}`);
+    const trackRes = await agent.get(
+      `/api/applications/track?token=${encodeURIComponent(trackingToken)}`,
+    );
     expect(trackRes.status).toBe(200);
     expect(trackRes.body.application.canEdit).toBe(true);
 

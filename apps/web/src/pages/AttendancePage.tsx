@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -35,7 +35,9 @@ export function AttendancePage() {
           <p className="text-sm text-gray-600">
             Katılım: {summary.attendedCount} / {summary.totalRequiredSessions} zorunlu oturum
           </p>
-          <span className={`inline-block text-xs px-2 py-1 rounded ${summary.meetsThreshold ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+          <span
+            className={`inline-block text-xs px-2 py-1 rounded ${summary.meetsThreshold ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}
+          >
             {summary.meetsThreshold ? 'Devam eşiği sağlandı' : 'Devam eşiğinin altında'}
           </span>
         </div>

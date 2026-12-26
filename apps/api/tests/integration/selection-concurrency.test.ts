@@ -48,7 +48,11 @@ describe('es zamanli kabul kota kilidi, otomatik hesap ve yedek daveti (KT 04, 0
         },
       }),
       prisma.user.create({
-        data: { email: 'org.quota@ogr.balikesir.edu.tr', fullName: 'Org Quota', passwordHash: pwHash },
+        data: {
+          email: 'org.quota@ogr.balikesir.edu.tr',
+          fullName: 'Org Quota',
+          passwordHash: pwHash,
+        },
       }),
     ]);
     await prisma.roleAssignment.create({

@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { apiRequest } from '../lib/api-client';
 
@@ -75,7 +75,7 @@ export function HomePage() {
                   display: 'inline-block',
                 }}
               />
-              API: {checking ? '...' : health?.status ?? 'offline'}
+              API: {checking ? '...' : (health?.status ?? 'offline')}
             </span>
             <span style={{ opacity: 0.4 }}>·</span>
             <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -117,7 +117,8 @@ export function HomePage() {
               Jam Atlas Harita Masası
             </h1>
             <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.6, color: '#94A3B8' }}>
-              Başvurudan takım eşleşmesine, oyun tesliminden sertifika ve arşive kadar tüm game jam bölgelerini tek panelden takip et.
+              Başvurudan takım eşleşmesine, oyun tesliminden sertifika ve arşive kadar tüm game jam
+              bölgelerini tek panelden takip et.
             </p>
           </div>
 

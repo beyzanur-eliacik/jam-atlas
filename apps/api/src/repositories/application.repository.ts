@@ -62,11 +62,7 @@ export async function findNextWaitlisted(
 ) {
   return db.application.findFirst({
     where: { eventId, roleTrack, status: 'waitlisted' },
-    orderBy: [
-      { waitlistRank: 'asc' },
-      { totalScore: 'desc' },
-      { createdAt: 'asc' },
-    ],
+    orderBy: [{ waitlistRank: 'asc' }, { totalScore: 'desc' }, { createdAt: 'asc' }],
   });
 }
 
@@ -231,11 +227,7 @@ export async function listApplicationsByEvent(
       },
       _count: { select: { reviews: true } },
     },
-    orderBy: [
-      { waitlistRank: 'asc' },
-      { totalScore: 'desc' },
-      { createdAt: 'asc' },
-    ],
+    orderBy: [{ waitlistRank: 'asc' }, { totalScore: 'desc' }, { createdAt: 'asc' }],
   });
 }
 
