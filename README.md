@@ -37,11 +37,12 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği **İleri İnternet Programlam
    docker compose -f docker/compose.dev.yml up -d
    ```
 
-4. Prisma istemcisini üretin ve migrasyonları uygulayın:
+4. Prisma istemcisini üretin, migrasyonları uygulayın ve (geliştirme/test için) örnek verileri yükleyin:
 
    ```powershell
    pnpm db:generate
    pnpm db:migrate:deploy
+   pnpm db:seed
    ```
 
 5. Paylaşılan paketi derleyin ve uygulamaları çalıştırın:
@@ -65,3 +66,21 @@ Balıkesir Üniversitesi Bilgisayar Mühendisliği **İleri İnternet Programlam
 - API Sağlık Kontrolü: `http://localhost:4000/health`
 - Mailpit (E-posta ön izleme): `http://localhost:8025`
 - MinIO Konsolu: `http://localhost:9001` (`private`, `public`, `games` kovaları)
+
+## Demo Hesapları (Geliştirme / Test)
+
+`pnpm db:seed` komutu her rol için sentetik test hesapları oluşturur. Tüm normal hesapların parolası `DemoJamAtlas2026!`, ilk girişte parola değiştirme akışını test eden hesabın parolası ise `TempJamAtlas2026!`'dir.
+
+| Rol                                       | E-posta                                 | Kapsam                        | Parola              |
+| ----------------------------------------- | --------------------------------------- | ----------------------------- | ------------------- |
+| Sistem Yöneticisi (`system_admin`)        | `admin.demo@jamatlas.local`             | Global                        | `DemoJamAtlas2026!` |
+| Organizatör (`organizer`)                 | `organizator.2026@ogr.balikesir.edu.tr` | `baun-jam-2026` (+ 2025 Jüri) | `DemoJamAtlas2026!` |
+| Organizatör (`organizer`)                 | `organizator.2025@ogr.balikesir.edu.tr` | `baun-jam-2025`               | `DemoJamAtlas2026!` |
+| Eğitmen (`instructor`)                    | `egitmen.demo@balikesir.edu.tr`         | `baun-jam-2026`               | `DemoJamAtlas2026!` |
+| Yardımcı Eğitmen (`assistant_instructor`) | `yardimci.demo@ogr.balikesir.edu.tr`    | `baun-jam-2026`               | `DemoJamAtlas2026!` |
+| Jüri (`jury`)                             | `juri.demo@jamatlas.local`              | `baun-jam-2026`               | `DemoJamAtlas2026!` |
+| Katılımcı (`participant`)                 | `katilimci.demo@ogr.balikesir.edu.tr`   | `baun-jam-2026`               | `DemoJamAtlas2026!` |
+| Başvuru Sahibi (`applicant`)              | `basvuru.demo@ogr.balikesir.edu.tr`     | Global                        | `DemoJamAtlas2026!` |
+| İlk Giriş Testi (`mustChangePassword`)    | `ilk.giris.demo@ogr.balikesir.edu.tr`   | `baun-jam-2026`               | `TempJamAtlas2026!` |
+
+> **Güvenlik Notu:** `pnpm db:seed` güvenlik gereği `NODE_ENV=production` ortamında çalışmaz; gerçek kullanıcıların bulunduğu canlı üretim ortamında demo hesaplar açık bırakılmamalıdır.
