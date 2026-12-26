@@ -16,6 +16,7 @@ import { eventRouter } from './routes/event.route.js';
 import { fileRouter } from './routes/file.route.js';
 import { healthRouter } from './routes/health.route.js';
 import { jamRouter } from './routes/jam.route.js';
+import { submissionsRouter } from './routes/submissions.route.js';
 import { payoutRouter } from './routes/payout.route.js';
 import { roleRouter } from './routes/role.route.js';
 import { trainingRouter } from './routes/training.route.js';
@@ -49,6 +50,7 @@ export function createApp(): Express {
   app.use('/api', payoutRouter);
   app.use('/api', attendanceRouter);
   app.use('/api', jamRouter);
+  app.use('/api', submissionsRouter);
 
   app.use((_req, _res, next) => {
     next(new NotFoundError('Istenen API uc noktasi bulunamadi.'));

@@ -132,6 +132,7 @@ model Event {
   teams               Team[]
   compatibilityScores TeamCompatibilityScore[]
   jamConfig JamConfig?
+  submissions GameSubmission[]
 }
 
 model EventThemeSnapshot {
@@ -771,6 +772,7 @@ model Team {
 
   @@unique([eventId, slug])
   @@index([eventId])
+  submissions GameSubmission[]
 }
 
 model TeamMember {
@@ -867,4 +869,59 @@ model JamConfig {
   updatedAt             DateTime @updatedAt
 
   event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+}
+enum SubmissionStatus {
+  DRAFT
+  SUBMITTED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum BuildPlatform {
+  WEB
+  WINDOWS
+  MACOS
+  LINUX
+  ANDROID
+}
+
+model GameSubmission {
+  id          String           @id @default(uuid()) @db.Uuid
+  eventId     String           @db.Uuid
+  teamId      String           @db.Uuid
+  title       String
+  slug        String
+  summary     String
+  description String?
+  status      SubmissionStatus @default(DRAFT)
+  coverUrl    String?
+  repoUrl     String?
+  videoUrl    String?
+  submittedAt DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  event  Event       @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  team   Team        @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  builds GameBuild[]
+
+  @@unique([eventId, slug])
+  @@index([eventId, status])
+  @@index([teamId])
+}
+
+model GameBuild {
+  id           String        @id @default(uuid()) @db.Uuid
+  submissionId String        @db.Uuid
+  platform     BuildPlatform @default(WEB)
+  version      String        @default("1.0.0")
+  entryUrl     String
+  isPlayable   Boolean       @default(true)
+  sandboxFlags String?
+  createdAt    DateTime      @default(now())
+
+  submission GameSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+
+  @@index([submissionId])
 }
