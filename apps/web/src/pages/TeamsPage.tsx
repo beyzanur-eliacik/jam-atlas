@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { UsersIcon } from '../components/AtlasIcons';
 import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest } from '../lib/api-client';
 
@@ -45,7 +46,10 @@ export function TeamsPage() {
   return (
     <main className="card">
       <span className="badge">Keşif Ekipleri</span>
-      <h1 style={{ marginTop: '0.5rem' }}>Keşif Ekipleri</h1>
+      <h1 className="atlas-icon-row" style={{ marginTop: '0.5rem', display: 'flex' }}>
+        <UsersIcon size={24} />
+        Keşif Ekipleri
+      </h1>
       {teams.length === 0 ? (
         <p style={{ color: 'var(--text-secondary)' }}>Henüz kurulmuş takım bulunmuyor.</p>
       ) : (

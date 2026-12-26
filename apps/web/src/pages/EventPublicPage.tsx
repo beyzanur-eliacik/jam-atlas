@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import {
+  AwardIcon,
+  CalendarIcon,
+  CompassIcon,
+  GamepadIcon,
+  MapPinIcon,
+  RouteIcon,
+  ScrollPenIcon,
+} from '../components/AtlasIcons';
 import { EventThemeProvider, type ThemeSnapshotData } from '../components/EventThemeProvider';
 import { StatusBanner } from '../components/StatusBanner';
 import { useAuth } from '../context/AuthContext';
@@ -165,13 +174,16 @@ export function EventPublicPage() {
                 style={{ marginTop: '0.65rem', marginBottom: '0.5rem' }}
               >
                 <Link className="btn btn-primary" to={`/events/${event.slug}/apply`}>
+                  <ScrollPenIcon />
                   Başvur
                 </Link>
                 <Link className="btn" to="/applications/track">
+                  <CompassIcon />
                   Başvuru Takip
                 </Link>
                 {user && (
                   <Link className="btn" to={`/events/${event.id}/journey`}>
+                    <RouteIcon />
                     Kişisel Yolculuğum
                   </Link>
                 )}
@@ -179,7 +191,10 @@ export function EventPublicPage() {
               {user && (
                 <div className="atlas-module-grid" style={{ marginBottom: '0.85rem' }}>
                   <div className="atlas-module-group">
-                    <h3>Eğitim &amp; Yoklama</h3>
+                    <h3 className="atlas-icon-row">
+                      <RouteIcon size={15} />
+                      Eğitim &amp; Yoklama
+                    </h3>
                     <div className="atlas-actions">
                       <Link className="btn" to={`/events/${event.id}/training`}>
                         Eğitim Rotası
@@ -193,7 +208,10 @@ export function EventPublicPage() {
                     </div>
                   </div>
                   <div className="atlas-module-group">
-                    <h3>Keşif &amp; Teslim</h3>
+                    <h3 className="atlas-icon-row">
+                      <GamepadIcon size={15} />
+                      Keşif &amp; Teslim
+                    </h3>
                     <div className="atlas-actions">
                       <Link className="btn" to={`/events/${event.id}/creative-inputs`}>
                         Yaratıcı Girdi
@@ -207,7 +225,10 @@ export function EventPublicPage() {
                     </div>
                   </div>
                   <div className="atlas-module-group">
-                    <h3>Oylama &amp; Arşiv</h3>
+                    <h3 className="atlas-icon-row">
+                      <AwardIcon size={15} />
+                      Oylama &amp; Arşiv
+                    </h3>
                     <div className="atlas-actions">
                       <Link className="btn" to={`/events/${event.id}/voting`}>
                         Oylama &amp; Sonuçlar
@@ -222,9 +243,12 @@ export function EventPublicPage() {
                   </div>
                 </div>
               )}
-              <p style={{ color: 'var(--text-secondary)', margin: 0 }}>
-                {event.location ?? 'Konum açıklanacak'} •{' '}
-                {event.contactEmail ?? 'İletişim eklenmedi'}
+              <p className="atlas-icon-row" style={{ color: 'var(--text-secondary)', margin: 0 }}>
+                <MapPinIcon size={15} />
+                <span>
+                  {event.location ?? 'Konum açıklanacak'} •{' '}
+                  {event.contactEmail ?? 'İletişim eklenmedi'}
+                </span>
               </p>
             </div>
           </div>
@@ -265,7 +289,10 @@ export function EventPublicPage() {
 
         <div className="grid-2">
           <section className="card">
-            <h2>Kurallar ve Program</h2>
+            <h2 className="atlas-icon-row">
+              <CalendarIcon size={18} />
+              Kurallar ve Program
+            </h2>
             <p style={{ whiteSpace: 'pre-wrap' }}>
               {event.rulesMarkdown ?? 'Kurallar henüz eklenmedi.'}
             </p>

@@ -1,6 +1,15 @@
 import type { ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import {
+  BellIcon,
+  CompassIcon,
+  KeyIcon,
+  MapPinIcon,
+  ShieldIcon,
+  SlidersIcon,
+  UserIcon,
+} from './AtlasIcons';
 import { ContextSwitcher } from './ContextSwitcher';
 import { ThemeToggle } from './ThemeToggle';
 
@@ -64,26 +73,32 @@ export function AppShell({ children }: { children: ReactNode }) {
 
         <nav className="nav-links" aria-label="Ana gezinme">
           <NavLink to="/" end className="nav-link">
+            <CompassIcon size={15} />
             Bölge Özeti
           </NavLink>
           <NavLink to="/events" className="nav-link">
+            <MapPinIcon size={15} />
             Etkinlikler
           </NavLink>
 
           {user ? (
             <>
               <NavLink to="/notifications" className="nav-link">
+                <BellIcon size={15} />
                 Bildirimler
               </NavLink>
               <NavLink to="/profile" className="nav-link">
+                <UserIcon size={15} />
                 Profil &amp; Oturumlar
               </NavLink>
               {canAccessAdminPanel && (
                 <>
                   <NavLink to="/admin/events" className="nav-link">
+                    <SlidersIcon size={15} />
                     Etkinlik &amp; Tema Stüdyosu
                   </NavLink>
                   <NavLink to="/admin/roles" className="nav-link">
+                    <ShieldIcon size={15} />
                     Rol &amp; Yetki Yönetimi
                   </NavLink>
                 </>
@@ -95,6 +110,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </>
           ) : (
             <NavLink to="/login" className="nav-link">
+              <KeyIcon size={15} />
               Giriş Yap
             </NavLink>
           )}

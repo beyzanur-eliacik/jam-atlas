@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  AwardIcon,
+  CompassIcon,
+  GamepadIcon,
+  KeyIcon,
+  MapPinIcon,
+  RouteIcon,
+  ScrollPenIcon,
+} from '../components/AtlasIcons';
 import { apiRequest } from '../lib/api-client';
 
 interface HealthStatus {
@@ -62,15 +71,19 @@ export function HomePage() {
           </p>
           <div className="atlas-actions">
             <Link to="/events" className="btn btn-primary">
+              <MapPinIcon />
               Bölgeleri Keşfet
             </Link>
             <Link to="/applications/track" className="btn">
+              <CompassIcon />
               Başvuru Takip
             </Link>
             <Link to="/certificates/verify" className="btn">
+              <AwardIcon />
               Belge Doğrula
             </Link>
             <Link to="/login" className="btn">
+              <KeyIcon />
               Hesaba Giriş / Kayıt
             </Link>
           </div>
@@ -117,6 +130,9 @@ export function HomePage() {
         </div>
         <div className="atlas-route-grid">
           <div className="atlas-route-step">
+            <div className="atlas-step-icon">
+              <ScrollPenIcon size={17} />
+            </div>
             <div className="atlas-step-num">01 · BAŞVURU</div>
             <strong>Adaylık &amp; Seçim</strong>
             <p
@@ -126,6 +142,9 @@ export function HomePage() {
             </p>
           </div>
           <div className="atlas-route-step">
+            <div className="atlas-step-icon">
+              <RouteIcon size={17} />
+            </div>
             <div className="atlas-step-num">02 · ROTA</div>
             <strong>Eğitim &amp; Yoklama</strong>
             <p
@@ -135,6 +154,9 @@ export function HomePage() {
             </p>
           </div>
           <div className="atlas-route-step">
+            <div className="atlas-step-icon">
+              <GamepadIcon size={17} />
+            </div>
             <div className="atlas-step-num">03 · KEŞİF</div>
             <strong>Takım &amp; Game Jam</strong>
             <p
@@ -144,6 +166,9 @@ export function HomePage() {
             </p>
           </div>
           <div className="atlas-route-step">
+            <div className="atlas-step-icon">
+              <AwardIcon size={17} />
+            </div>
             <div className="atlas-step-num">04 · DAMGA</div>
             <strong>Oylama &amp; Atlas</strong>
             <p
@@ -170,15 +195,20 @@ export function HomePage() {
                     {STAGE_LABELS[evt.computedStage] ?? evt.computedStage}
                   </span>
                 </div>
-                <h3 style={{ marginBottom: '0.35rem' }}>{evt.title}</h3>
+                <h3 className="atlas-icon-row" style={{ marginBottom: '0.35rem' }}>
+                  <MapPinIcon size={17} />
+                  {evt.title}
+                </h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-secondary)', marginTop: 0 }}>
                   {evt.description ?? 'Etkinlik detaylarını inceleyin.'}
                 </p>
                 <div className="atlas-actions">
                   <Link className="btn btn-primary" to={`/events/${evt.slug}`}>
+                    <CompassIcon />
                     Bölgeyi İncele
                   </Link>
                   <Link className="btn" to={`/events/${evt.slug}/apply`}>
+                    <ScrollPenIcon />
                     Başvur
                   </Link>
                 </div>

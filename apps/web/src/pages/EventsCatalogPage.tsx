@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { CompassIcon, MapPinIcon } from '../components/AtlasIcons';
 import type { ThemeSnapshotData } from '../components/EventThemeProvider';
 import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest, ApiClientError } from '../lib/api-client';
@@ -88,13 +89,17 @@ export function EventsCatalogPage() {
                 <span className="badge">{evt.status}</span>
                 <span className="badge">{evt.computedStage}</span>
               </div>
-              <h2>{evt.title}</h2>
+              <h2 className="atlas-icon-row">
+                <MapPinIcon size={18} />
+                {evt.title}
+              </h2>
               <p style={{ color: 'var(--text-secondary)' }}>{evt.description ?? 'Açıklama yok.'}</p>
               <p style={{ fontSize: '0.9rem' }}>
                 Kontenjan: <strong>{evt.programmerQuota}</strong> Programcı /{' '}
                 <strong>{evt.designerQuota}</strong> Tasarımcı
               </p>
               <Link to={`/events/${evt.slug}`} className="btn btn-primary">
+                <CompassIcon />
                 Bölgeyi İncele
               </Link>
             </article>

@@ -1,5 +1,6 @@
 ﻿import { type FormEvent, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { GamepadIcon } from '../components/AtlasIcons';
 import { apiRequest } from '../lib/api-client';
 
 interface GameBuildItem {
@@ -94,7 +95,10 @@ export function SubmissionsPage() {
     <main>
       <section className="card">
         <span className="badge">Game Jam Teslimleri</span>
-        <h1 style={{ marginTop: '0.5rem' }}>Oyun Teslimleri ve Yayın</h1>
+        <h1 className="atlas-icon-row" style={{ marginTop: '0.5rem', display: 'flex' }}>
+          <GamepadIcon size={24} />
+          Oyun Teslimleri ve Yayın
+        </h1>
         {error && (
           <div className="banner banner-error" role="alert">
             {error}
