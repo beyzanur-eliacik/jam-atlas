@@ -133,6 +133,7 @@ model Event {
   compatibilityScores TeamCompatibilityScore[]
   jamConfig JamConfig?
   submissions GameSubmission[]
+  votingCriteria VotingCriterion[]
 }
 
 model EventThemeSnapshot {
@@ -296,6 +297,7 @@ model User {
   compatScoresAsA     TeamCompatibilityScore[] @relation("CompatUserA")
   compatScoresAsB     TeamCompatibilityScore[] @relation("CompatUserB")
   teamHeartbeats      TeamHeartbeat[]
+  votes Vote[]
 }
 
 model Session {
@@ -909,6 +911,7 @@ model GameSubmission {
   @@unique([eventId, slug])
   @@index([eventId, status])
   @@index([teamId])
+  votes Vote[]
 }
 
 model GameBuild {
@@ -924,4 +927,41 @@ model GameBuild {
   submission GameSubmission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
 
   @@index([submissionId])
+}
+
+model VotingCriterion {
+  id          String   @id @default(uuid()) @db.Uuid
+  eventId     String   @db.Uuid
+  name        String
+  description String?
+  weight      Float    @default(1.0)
+  maxScore    Int      @default(5)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+
+  event Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  votes Vote[]
+
+  @@unique([eventId, name])
+  @@index([eventId])
+}
+
+model Vote {
+  id           String   @id @default(uuid()) @db.Uuid
+  submissionId String   @db.Uuid
+  criterionId  String   @db.Uuid
+  voterId      String   @db.Uuid
+  score        Int
+  comment      String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  submission GameSubmission  @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  criterion  VotingCriterion @relation(fields: [criterionId], references: [id], onDelete: Cascade)
+  voter      User            @relation(fields: [voterId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, criterionId, voterId])
+  @@index([submissionId])
+  @@index([criterionId])
+  @@index([voterId])
 }
