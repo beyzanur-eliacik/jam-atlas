@@ -1,0 +1,16 @@
+name: Keep Render API Awake
+
+on:
+  schedule:
+    # Ping every 14 minutes during active hours (05:00-23:59 UTC / 08:00-02:59 TRT)
+    - cron: '*/14 5-23 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping-health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ping Render API health endpoint
+        run: |
+          curl -fsS --max-time 60 https://jam-atlas-api.onrender.com/health || echo "Warmup ping returned non-2xx"

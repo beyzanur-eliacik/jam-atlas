@@ -10,23 +10,16 @@ import {
   ScrollPenIcon,
 } from '../components/AtlasIcons';
 import { apiRequest } from '../lib/api-client';
+import {
+  readCachedEvents,
+  writeCachedEvents,
+  type CachedEventListItem,
+} from '../lib/events-cache';
 
 interface HealthStatus {
   status?: string;
   db?: string;
   database?: string;
-}
-
-interface HomeEventSummary {
-  id: string;
-  slug: string;
-  title: string;
-  year: number;
-  status: string;
-  description: string | null;
-  programmerQuota: number;
-  designerQuota: number;
-  computedStage: string;
 }
 
 const STAGE_LABELS: Record<string, string> = {
@@ -40,16 +33,21 @@ const STAGE_LABELS: Record<string, string> = {
 
 export function HomePage() {
   const [health, setHealth] = useState<HealthStatus | null>(null);
-  const [events, setEvents] = useState<HomeEventSummary[]>([]);
+  const [events, setEvents] = useState<CachedEventListItem[]>(
+    () => readCachedEvents('')?.slice(0, 2) ?? [],
+  );
 
   useEffect(() => {
     apiRequest<HealthStatus>('/api/health')
       .then((data) => setHealth(data))
       .catch(() => setHealth({ status: 'offline', db: 'down' }));
 
-    apiRequest<{ events: HomeEventSummary[] }>('/api/events')
-      .then((res) => setEvents(res.events.slice(0, 2)))
-      .catch(() => setEvents([]));
+    apiRequest<{ events: CachedEventListItem[] }>('/api/events')
+      .then((res) => {
+        writeCachedEvents('', res.events);
+        setEvents(res.events.slice(0, 2));
+      })
+      .catch(() => {});
   }, []);
 
   const apiOk = health?.status === 'ok';

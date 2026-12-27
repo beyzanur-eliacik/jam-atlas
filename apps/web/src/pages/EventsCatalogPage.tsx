@@ -1,39 +1,61 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CompassIcon, MapPinIcon } from '../components/AtlasIcons';
-import type { ThemeSnapshotData } from '../components/EventThemeProvider';
 import { StatusBanner } from '../components/StatusBanner';
 import { apiRequest, ApiClientError } from '../lib/api-client';
-
-interface EventListItem {
-  id: string;
-  slug: string;
-  title: string;
-  year: number;
-  status: string;
-  description: string | null;
-  location: string | null;
-  programmerQuota: number;
-  designerQuota: number;
-  computedStage: string;
-  activeThemeSnapshot: ThemeSnapshotData | null;
-}
+import {
+  readCachedEvents,
+  writeCachedEvents,
+  type CachedEventListItem,
+} from '../lib/events-cache';
 
 export function EventsCatalogPage() {
-  const [events, setEvents] = useState<EventListItem[]>([]);
   const [yearFilter, setYearFilter] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [events, setEvents] = useState<CachedEventListItem[]>(() => readCachedEvents('') ?? []);
+  const [loading, setLoading] = useState(() => readCachedEvents('') === null);
+  const [slowLoad, setSlowLoad] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    setLoading(true);
+    let active = true;
+    const cached = readCachedEvents(yearFilter);
+    if (cached) {
+      setEvents(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
+    setSlowLoad(false);
+    setError(null);
+
+    const slowTimer = window.setTimeout(() => {
+      if (active) setSlowLoad(true);
+    }, 2500);
+
     const query = yearFilter ? `?year=${encodeURIComponent(yearFilter)}` : '';
-    apiRequest<{ events: EventListItem[] }>(`/api/events${query}`)
-      .then((res) => setEvents(res.events))
-      .catch((err) =>
-        setError(err instanceof ApiClientError ? err.message : 'Etkinlikler yüklenemedi.'),
-      )
-      .finally(() => setLoading(false));
+    apiRequest<{ events: CachedEventListItem[] }>(`/api/events${query}`)
+      .then((res) => {
+        if (!active) return;
+        setEvents(res.events);
+        writeCachedEvents(yearFilter, res.events);
+      })
+      .catch((err) => {
+        if (!active) return;
+        const msg = err instanceof ApiClientError ? err.message : 'Etkinlikler yüklenemedi.';
+        setError(msg);
+      })
+      .finally(() => {
+        window.clearTimeout(slowTimer);
+        if (active) {
+          setLoading(false);
+          setSlowLoad(false);
+        }
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(slowTimer);
+    };
   }, [yearFilter]);
 
   return (
@@ -67,8 +89,29 @@ export function EventsCatalogPage() {
 
       {error && <StatusBanner kind="error" message={error} />}
       {loading ? (
-        <div className="card" role="status">
-          Etkinlikler yükleniyor...
+        <div role="status" aria-live="polite">
+          {slowLoad && (
+            <div className="card" style={{ marginBottom: '1rem' }}>
+              Sunucu uyandırılıyor, etkinlikler birkaç saniye içinde yüklenecek...
+            </div>
+          )}
+          <div className="grid-2" aria-hidden="true">
+            {[0, 1, 2].map((idx) => (
+              <div key={idx} className="card skeleton-card">
+                <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '0.85rem' }}>
+                  <div className="skeleton-line" style={{ width: '56px', height: '1.35rem' }} />
+                  <div className="skeleton-line" style={{ width: '76px', height: '1.35rem' }} />
+                </div>
+                <div
+                  className="skeleton-line"
+                  style={{ width: '78%', height: '1.5rem', marginBottom: '0.75rem' }}
+                />
+                <div className="skeleton-line" style={{ width: '100%', marginBottom: '0.45rem' }} />
+                <div className="skeleton-line" style={{ width: '65%', marginBottom: '1rem' }} />
+                <div className="skeleton-line" style={{ width: '140px', height: '2.25rem' }} />
+              </div>
+            ))}
+          </div>
         </div>
       ) : events.length === 0 ? (
         <div className="card">Seçili kritere uygun etkinlik bulunamadı.</div>

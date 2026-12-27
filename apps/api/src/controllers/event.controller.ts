@@ -35,6 +35,15 @@ export async function handleListPublicEvents(
     const yearParam = typeof req.query['year'] === 'string' ? Number(req.query['year']) : undefined;
     const year = yearParam && Number.isInteger(yearParam) ? yearParam : undefined;
     const events = await eventService.listPublicEvents(req.actor, year);
+    res.setHeader('Vary', 'Cookie');
+    if (!req.actor) {
+      res.setHeader(
+        'Cache-Control',
+        'public, max-age=30, s-maxage=120, stale-while-revalidate=600',
+      );
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ events });
   } catch (err) {
     next(err);
@@ -50,6 +59,15 @@ export async function handleGetEventBySlug(
     const slug = getParam(req, 'slug', 'Etkinlik slug zorunludur.');
     const preview = req.query['preview'] === '1' || req.query['preview'] === 'true';
     const event = await eventService.getEventDetailBySlug(req.actor, slug, { preview });
+    res.setHeader('Vary', 'Cookie');
+    if (!req.actor && !preview) {
+      res.setHeader(
+        'Cache-Control',
+        'public, max-age=30, s-maxage=120, stale-while-revalidate=600',
+      );
+    } else {
+      res.setHeader('Cache-Control', 'private, no-store');
+    }
     res.json({ event });
   } catch (err) {
     next(err);

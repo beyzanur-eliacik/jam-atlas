@@ -688,3 +688,26 @@ form textarea:not(.textarea) {
   color: var(--color-primary);
   margin-bottom: 0.55rem;
 }
+
+@keyframes atlas-shimmer {
+  0% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0.55;
+  }
+}
+
+.skeleton-line {
+  height: 0.95rem;
+  border-radius: var(--radius-sm);
+  background: var(--bg-elevated);
+  animation: atlas-shimmer 1.4s ease-in-out infinite;
+}
+
+.skeleton-card {
+  border-top: 6px solid var(--border-subtle);
+}
